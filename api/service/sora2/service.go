@@ -19,6 +19,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strconv"
 	"strings"
 	"time"
 
@@ -30,43 +31,81 @@ import (
 )
 
 var logger = logger2.GetLogger()
-var sora2TaskTimeout = 10 * time.Minute
+var sora2TaskTimeout = 30 * time.Minute
 
-// apilio 视频生成接口：POST/GET /v2/videos/generations[/{task_id}]
-const defaultSora2APIBase = "https://api.apilio.ai"
-const sora2GenerationsPath = "/v2/videos/generations"
+// Muse Video：POST/GET https://api.seedance.nz/v1/video/generations[/{task_id}]
+const museAPIBase = "https://api.seedance.nz"
+const museGenerationsPath = "/v1/video/generations"
+const museModel = "zhenzhen-video-muse"
+
+func isLegacyVideoChannel(apiURL string) bool {
+	u := strings.ToLower(strings.TrimSpace(apiURL))
+	if u == "" || strings.Contains(u, "/v1/video/generations") {
+		return false
+	}
+	return strings.Contains(u, "apilio.ai") ||
+		strings.Contains(u, "bltcy.ai") ||
+		strings.Contains(u, "/v2/videos/generations") ||
+		strings.Contains(u, "/seedance/")
+}
 
 func buildSora2CreateURL(apiURL string) string {
 	apiURL = strings.TrimRight(strings.TrimSpace(apiURL), "/")
-	if apiURL == "" {
-		return defaultSora2APIBase + sora2GenerationsPath
+	if apiURL == "" || isLegacyVideoChannel(apiURL) {
+		return museAPIBase + museGenerationsPath
 	}
-	// 已配置完整 generations 端点（新/旧）则直接使用
-	if strings.Contains(apiURL, "/generations") {
+	if strings.Contains(apiURL, "/v1/video/generations") {
 		return apiURL
 	}
-	// 仅配置域名时，走 apilio 新接口
-	return apiURL + sora2GenerationsPath
+	return apiURL + museGenerationsPath
 }
 
 func buildSora2QueryURL(apiURL, taskId string) string {
 	base := strings.TrimRight(strings.TrimSpace(apiURL), "/")
 	taskId = strings.TrimSpace(taskId)
 	if base == "" {
-		return defaultSora2APIBase + sora2GenerationsPath + "/" + taskId
+		return museAPIBase + museGenerationsPath + "/" + taskId
 	}
-	// 新接口：GET /v2/videos/generations/{task_id}
+	// 已完成或仍在跑的旧任务继续查原来的上游，避免换接口后查不到
 	if strings.Contains(base, "/v2/videos/generations") {
 		return base + "/" + taskId
 	}
-	// 兼容旧 bltcy/seedance：GET .../generations/tasks/{task_id}
 	if strings.Contains(base, "/seedance/") || strings.Contains(base, "bltcy.ai") {
 		if strings.HasSuffix(base, "/tasks") {
 			return base + "/" + taskId
 		}
 		return base + "/tasks/" + taskId
 	}
+	if strings.Contains(base, "/v1/video/generations") {
+		return base + "/" + taskId
+	}
 	return buildSora2CreateURL(base) + "/" + taskId
+}
+
+func normalizeMuseDuration(raw string) int {
+	n := 10
+	raw = strings.TrimSpace(raw)
+	if raw != "" {
+		if v, err := strconv.Atoi(raw); err == nil {
+			n = v
+		}
+	}
+	if n < 2 {
+		n = 2
+	}
+	if n > 10 {
+		n = 10
+	}
+	return n
+}
+
+func normalizeMuseAspectRatio(raw string) string {
+	switch strings.TrimSpace(raw) {
+	case "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3":
+		return strings.TrimSpace(raw)
+	default:
+		return ""
+	}
 }
 
 func normalizeProgress(progress string) string {
@@ -202,36 +241,29 @@ func (s *Service) Sora2Create(task types.Sora2Task) (Sora2RespVo, error) {
 		return Sora2RespVo{}, errors.New("no available API KEY for Sora2")
 	}
 
-	// 构建请求参数（apilio：prompt + model，图生视频附加 images）
+	// Muse Video：固定 720p、带声音，时长 2–10 秒
+	task.Params.Model = museModel
 	reqBody := map[string]interface{}{
-		"prompt": task.Prompt,
-		"model":  task.Params.Model,
+		"prompt":     task.Prompt,
+		"model":      museModel,
+		"duration":   normalizeMuseDuration(task.Params.Duration),
+		"resolution": "720p",
+		"n":          1,
+		"audio":      true,
 	}
-	if task.Params.AspectRatio != "" {
-		reqBody["aspect_ratio"] = task.Params.AspectRatio
-	}
-	if task.Params.Duration != "" {
-		reqBody["duration"] = task.Params.Duration
+	if ratio := normalizeMuseAspectRatio(task.Params.AspectRatio); ratio != "" {
+		reqBody["aspect_ratio"] = ratio
+	} else {
+		reqBody["size"] = "auto"
 	}
 
-	// 添加图片参数（图生视频模式）
 	if len(task.Images) > 0 {
-		reqBody["images"] = task.Images
-		logger.Infof("图生视频模式，图片数量: %d", len(task.Images))
-	}
-
-	// 添加可选参数
-	if task.Params.Quality == "hd" {
-		reqBody["hd"] = true
-	}
-	if task.Params.NegativePrompt != "" {
-		reqBody["negative_prompt"] = task.Params.NegativePrompt
-	}
-	if task.Params.Seed > 0 {
-		reqBody["seed"] = task.Params.Seed
-	}
-	if task.Params.Steps > 0 {
-		reqBody["steps"] = task.Params.Steps
+		images := task.Images
+		if len(images) > 9 {
+			images = images[:9]
+		}
+		reqBody["images"] = images
+		logger.Infof("图生视频模式，图片数量: %d", len(images))
 	}
 
 	var res Sora2RespVo
@@ -261,13 +293,11 @@ func (s *Service) Sora2Create(task types.Sora2Task) (Sora2RespVo, error) {
 	}
 
 	body, _ := io.ReadAll(r.Body)
-	err = json.Unmarshal(body, &res)
-	if err != nil {
-		return Sora2RespVo{}, fmt.Errorf("解析API数据失败：%v, %s", err, string(body))
-	}
-	if res.TaskId == "" {
+	taskId := extractTaskID(body)
+	if taskId == "" {
 		return Sora2RespVo{}, fmt.Errorf("提交任务失败：未返回 task_id, body=%s", string(body))
 	}
+	res.TaskId = taskId
 
 	// update the last_use_at for api key
 	apiKey.LastUsedAt = time.Now().Unix()
@@ -307,7 +337,7 @@ func (s *Service) DownloadFiles() {
 		var items []model.Sora2Job
 		for {
 			// 查询已完成且video_url不为空的任务 且时间是在30分钟内 且up_status为0
-			res := s.db.Where("status = ?", "completed").Where("video_url != '' AND video_url IS NOT NULL").Where("created_at > ?", time.Now().Add(-30*time.Minute)).Where("up_status = ?", 0).Find(&items)
+			res := s.db.Where("status = ?", "completed").Where("video_url != '' AND video_url IS NOT NULL").Where("created_at > ?", time.Now().Add(-6*time.Hour)).Where("up_status = ?", 0).Find(&items)
 
 			if res.Error != nil {
 				logger.Errorf("query completed tasks with error: %v", res.Error)
@@ -383,93 +413,15 @@ func (s *Service) SyncTaskProgress() {
 			}
 
 			for _, job := range jobs {
-				// 超过10分钟仍未完成，直接标记失败
 				if time.Since(job.CreatedAt) > sora2TaskTimeout {
 					_ = s.db.Model(&model.Sora2Job{Id: job.Id}).UpdateColumns(map[string]interface{}{
 						"status":  "failed",
-						"err_msg": "任务超时(10分钟未完成)",
+						"err_msg": "任务超时(30分钟未完成)",
 					}).Error
 					continue
 				}
-
-				task, err := s.QuerySora2Task(job.TaskId, job.Channel)
-				if err != nil {
+				if err := s.RefreshProcessingJob(&job); err != nil {
 					logger.Errorf("query task with error: %v", err)
-					// 更新任务信息
-					s.db.Model(&model.Sora2Job{Id: job.Id}).UpdateColumns(map[string]interface{}{
-						"status":  "failed",
-						"err_msg": err.Error(),
-					})
-					continue
-				}
-
-				logger.Debugf("task: %+v", task)
-
-				status := strings.ToUpper(strings.TrimSpace(task.Status))
-				progress := normalizeProgress(task.Progress)
-
-				if status == "FAILURE" || status == "FAILED" {
-					errMsg := task.FailReason
-					if errMsg == "" {
-						errMsg = "视频生成失败"
-					}
-					err = s.db.Model(&model.Sora2Job{Id: job.Id}).UpdateColumns(map[string]interface{}{
-						"status":   "failed",
-						"err_msg":  errMsg,
-						"raw_data": utils.JsonEncode(task),
-					}).Error
-					if err != nil {
-						logger.Errorf("更新失败状态失败：%v", err)
-						continue
-					}
-					s.pushProgressUpdate(job.Id, "failed", "", "", "", errMsg)
-					continue
-				}
-
-				if status == "SUCCESS" || status == "COMPLETED" || task.Output != "" { // 任务完成
-					data := map[string]interface{}{
-						"status":    "completed",
-						"video_url": task.Output,
-						"water_url": task.Output, // 使用同一个URL
-						"raw_data":  utils.JsonEncode(task),
-						"err_msg":   "",
-					}
-					err = s.db.Model(&model.Sora2Job{Id: job.Id}).UpdateColumns(data).Error
-					if err != nil {
-						logger.Errorf("更新数据库失败：%v", err)
-						continue
-					}
-
-					if job.Power > 0 {
-						service.NotifyAppPlazaPowerConsumed(
-							s.db,
-							uint(job.UserId),
-							float64(job.Power),
-							service.PowerLogModelVideo,
-							fmt.Sprintf("sora2:%d", job.Id),
-						)
-					}
-
-					// 推送完成状态到WebSocket
-					s.pushProgressUpdate(job.Id, "100", task.Output, "", task.Output, "")
-				} else { // 任务进行中
-					if progress == "0" || progress == "100" {
-						progress = "50"
-					}
-					data := map[string]interface{}{
-						"status":   "processing",
-						"raw_data": utils.JsonEncode(task),
-					}
-					err = s.db.Model(&model.Sora2Job{Id: job.Id}).UpdateColumns(data).Error
-					if err != nil {
-						logger.Errorf("更新进度信息失败：%v", err)
-						continue
-					}
-
-					logger.Infof("Sora2任务处理中: task_id=%s, job_id=%d, progress=%s", job.TaskId, job.Id, progress)
-
-					// 推送进度更新到WebSocket
-					s.pushProgressUpdate(job.Id, progress, "", "", "", "")
 				}
 			}
 
@@ -492,6 +444,98 @@ func (s *Service) SyncTaskProgress() {
 	}()
 }
 
+// RefreshProcessingJob 向上游查询任务，并把返回的 progress 原样写入任务。
+func (s *Service) RefreshProcessingJob(job *model.Sora2Job) error {
+	if job == nil || job.Status != "processing" || strings.TrimSpace(job.TaskId) == "" {
+		return nil
+	}
+	task, err := s.QuerySora2Task(job.TaskId, job.Channel)
+	if err != nil {
+		return err
+	}
+	logger.Debugf("task: %+v", task)
+
+	status := strings.ToUpper(strings.TrimSpace(task.Status))
+	progress := normalizeProgress(task.Progress)
+	raw := utils.JsonEncode(task)
+
+	if status == "FAILURE" || status == "FAILED" {
+		errMsg := task.FailReason
+		if errMsg == "" {
+			errMsg = "视频生成失败"
+		}
+		res := s.db.Model(&model.Sora2Job{}).Where("id = ? AND status = ?", job.Id, "processing").UpdateColumns(map[string]interface{}{
+			"status":   "failed",
+			"err_msg":  errMsg,
+			"raw_data": raw,
+		})
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected > 0 {
+			job.Status = "failed"
+			job.ErrMsg = errMsg
+			job.RawData = raw
+			s.pushProgressUpdate(job.Id, "failed", "", "", "", errMsg)
+		}
+		return nil
+	}
+
+	if isVideoTaskSuccess(status, task.Output) {
+		res := s.db.Model(&model.Sora2Job{}).Where("id = ? AND status = ?", job.Id, "processing").UpdateColumns(map[string]interface{}{
+			"status":    "completed",
+			"video_url": task.Output,
+			"water_url": task.Output,
+			"raw_data":  raw,
+			"err_msg":   "",
+		})
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected > 0 {
+			job.Status = "completed"
+			job.VideoURL = task.Output
+			job.WaterURL = task.Output
+			job.RawData = raw
+			job.ErrMsg = ""
+			if job.Power > 0 {
+				service.NotifyAppPlazaPowerConsumed(
+					s.db,
+					uint(job.UserId),
+					float64(job.Power),
+					service.PowerLogModelVideo,
+					fmt.Sprintf("sora2:%d", job.Id),
+				)
+			}
+			s.pushProgressUpdate(job.Id, "100", task.Output, "", task.Output, "")
+		}
+		return nil
+	}
+
+	res := s.db.Model(&model.Sora2Job{}).Where("id = ? AND status = ?", job.Id, "processing").UpdateColumns(map[string]interface{}{
+		"status":   "processing",
+		"raw_data": raw,
+	})
+	if res.Error != nil {
+		return res.Error
+	}
+	job.RawData = raw
+	logger.Infof("Sora2任务处理中: task_id=%s, job_id=%d, progress=%s", job.TaskId, job.Id, progress)
+	s.pushProgressUpdate(job.Id, progress, "", "", "", "")
+	return nil
+}
+
+func isVideoTaskSuccess(status, output string) bool {
+	switch status {
+	case "SUCCESS", "COMPLETED":
+		return true
+	case "IN_PROGRESS", "PROCESSING", "QUEUED", "PENDING", "NOT_START", "SUBMITTED", "RUNNING":
+		return false
+	default:
+		return strings.TrimSpace(output) != ""
+	}
+}
+
 type Sora2TaskVo struct {
 	TaskId     string `json:"task_id"`
 	Status     string `json:"status"`
@@ -499,20 +543,6 @@ type Sora2TaskVo struct {
 	Progress   string `json:"progress"`
 	Duration   string `json:"duration"`
 	Output     string `json:"output"`
-}
-
-// sora2QueryAPIResp apilio 查询响应；兼容旧版扁平 output 字段
-type sora2QueryAPIResp struct {
-	TaskId     string `json:"task_id"`
-	Status     string `json:"status"`
-	FailReason string `json:"fail_reason"`
-	Progress   string `json:"progress"`
-	Duration   string `json:"duration"` // 旧版扁平字段
-	Output     string `json:"output"`   // 旧版扁平字段
-	Data       *struct {
-		Output   string `json:"output"`
-		Duration string `json:"duration"`
-	} `json:"data"`
 }
 
 func (s *Service) QuerySora2Task(taskId string, channel string) (Sora2TaskVo, error) {
@@ -544,30 +574,99 @@ func (s *Service) QuerySora2Task(taskId string, channel string) (Sora2TaskVo, er
 	}
 
 	body, _ := io.ReadAll(r.Body)
-	var apiRes sora2QueryAPIResp
-	err = json.Unmarshal(body, &apiRes)
+	res, err := parseVideoTask(body)
 	if err != nil {
 		return Sora2TaskVo{}, fmt.Errorf("解析API数据失败：%v, %s", err, string(body))
 	}
-
-	res := Sora2TaskVo{
-		TaskId:     apiRes.TaskId,
-		Status:     apiRes.Status,
-		FailReason: apiRes.FailReason,
-		Progress:   apiRes.Progress,
-		Duration:   apiRes.Duration,
-		Output:     apiRes.Output,
+	if res.TaskId == "" {
+		res.TaskId = taskId
 	}
-	if apiRes.Data != nil {
-		if apiRes.Data.Output != "" {
-			res.Output = apiRes.Data.Output
-		}
-		if apiRes.Data.Duration != "" {
-			res.Duration = apiRes.Data.Duration
-		}
-	}
-
 	return res, nil
+}
+
+func extractTaskID(body []byte) string {
+	var root map[string]interface{}
+	if err := json.Unmarshal(body, &root); err != nil {
+		return ""
+	}
+	if id := firstString(root, "task_id", "id"); id != "" {
+		return id
+	}
+	if data, ok := root["data"].(map[string]interface{}); ok {
+		return firstString(data, "task_id", "id")
+	}
+	return ""
+}
+
+func parseVideoTask(body []byte) (Sora2TaskVo, error) {
+	var root map[string]interface{}
+	if err := json.Unmarshal(body, &root); err != nil {
+		return Sora2TaskVo{}, err
+	}
+	node := root
+	if data, ok := root["data"].(map[string]interface{}); ok && hasTaskFields(data) {
+		node = data
+	}
+	res := Sora2TaskVo{
+		TaskId:     firstString(node, "task_id", "id"),
+		Status:     firstString(node, "status"),
+		FailReason: firstString(node, "fail_reason"),
+		Progress:   scalarString(node["progress"]),
+		Duration:   scalarString(node["duration"]),
+		Output:     firstString(node, "result_url", "output", "video_url"),
+	}
+	if inner, ok := node["data"].(map[string]interface{}); ok {
+		if res.Output == "" {
+			res.Output = firstString(inner, "output", "result_url", "video_url")
+		}
+		if res.Duration == "" {
+			res.Duration = scalarString(inner["duration"])
+		}
+		if content, ok := inner["content"].(map[string]interface{}); ok && res.Output == "" {
+			res.Output = firstString(content, "video_url", "url")
+		}
+	}
+	if res.FailReason == "" {
+		if errObj, ok := node["error"].(map[string]interface{}); ok {
+			res.FailReason = firstString(errObj, "message")
+		} else if errObj, ok := root["error"].(map[string]interface{}); ok {
+			res.FailReason = firstString(errObj, "message")
+		}
+	}
+	return res, nil
+}
+
+func hasTaskFields(data map[string]interface{}) bool {
+	_, status := data["status"]
+	_, result := data["result_url"]
+	_, taskID := data["task_id"]
+	_, output := data["output"]
+	return status || result || taskID || output
+}
+
+func firstString(m map[string]interface{}, keys ...string) string {
+	for _, key := range keys {
+		if s := scalarString(m[key]); s != "" {
+			return s
+		}
+	}
+	return ""
+}
+
+func scalarString(v interface{}) string {
+	switch t := v.(type) {
+	case string:
+		return strings.TrimSpace(t)
+	case float64:
+		if t == float64(int64(t)) {
+			return strconv.FormatInt(int64(t), 10)
+		}
+		return strconv.FormatFloat(t, 'f', -1, 64)
+	case json.Number:
+		return t.String()
+	default:
+		return ""
+	}
 }
 
 // pushProgressUpdate 推送进度更新到WebSocket

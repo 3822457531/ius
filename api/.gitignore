@@ -16,6 +16,9 @@ tmp
 bin
 data
 config.toml
+# 本机跑集成测试用的配置副本（含数据库密码/私钥），禁止入库
+config.*.toml
+!config.sample.toml
 static/upload
 storage.json
 

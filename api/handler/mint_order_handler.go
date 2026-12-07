@@ -1479,7 +1479,7 @@ func (h *MintOrderHandler) AddLev(c *gin.Context) {
 		for _, du := range directUsers {
 			// 直推用户自己的套餐一和套餐二业务
 			var selfSales float64
-			h.DB.Table("chatgpt_orders").Where("user_id = ?", du.Id).Select("IFNULL(SUM(sales),0)").Scan(&selfSales)
+			h.DB.Table("chatgpt_orders").Where("user_id = ? AND (pay_way IS NULL OR pay_way = '' OR pay_way <> ?)", du.Id, "alliance_topup").Select("IFNULL(SUM(sales),0)").Scan(&selfSales)
 			var selfPower float64
 			h.DB.Table("chatgpt_mint_orders").Where("user_id = ?", du.Id).Select("IFNULL(SUM(power),0)").Scan(&selfPower)
 
@@ -1488,7 +1488,7 @@ func (h *MintOrderHandler) AddLev(c *gin.Context) {
 			var subSalesSum float64
 			var subPowerSum float64
 			if len(subUserIds) > 0 {
-				h.DB.Table("chatgpt_orders").Where("user_id IN ?", subUserIds).Select("IFNULL(SUM(sales),0)").Scan(&subSalesSum)
+				h.DB.Table("chatgpt_orders").Where("user_id IN ? AND (pay_way IS NULL OR pay_way = '' OR pay_way <> ?)", subUserIds, "alliance_topup").Select("IFNULL(SUM(sales),0)").Scan(&subSalesSum)
 				h.DB.Table("chatgpt_mint_orders").Where("user_id IN ?", subUserIds).Select("IFNULL(SUM(power),0)").Scan(&subPowerSum)
 			}
 

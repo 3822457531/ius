@@ -1,0 +1,311 @@
+
+> chatgpt-plus-web@0.1.0 build
+> vue-cli-service build
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+All browser targets in the browserslist configuration have supported ES module.
+Therefore we don't build two separate bundles for differential loading.
+
+
+-  Building for production...
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+(node:16888) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+(node:2492) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:17004) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:10028) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:4860) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+(node:9100) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2240) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:18996) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:18040) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:8072) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+(node:17872) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:18676) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2816) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:6608) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:17276) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:19120) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ WARNING  Compiled with 2 warnings20:03:12
+
+ warning  in ./src/views/mobile/PowerPool.vue?vue&type=style&index=0&id=3150229b&scoped=true&lang=scss
+
+Module Warning (from ./node_modules/sass-loader/dist/cjs.js):
+Deprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+ warning  in ./src/views/mobile/Syitems.vue?vue&type=script&setup=true&lang=js
+
+export 'showFailToast' (imported as 'showFailToast') was not found in '@/utils/http' (possible exports: HTTP_TIMEOUT, httpGet, httpPost, resolveApiBaseURL, resolveWsHost)
+
+  File                                   Size              Gzipped
+
+  dist\js\chunk-vendors.5dd10c06.js      1365.70 KiB       430.12 KiB
+  dist\js\5817.52f5c85c.js               1011.58 KiB       330.13 KiB
+  dist\js\2928.5c5bbe37.js               944.24 KiB        301.89 KiB
+  dist\js\app.9f62102e.js                247.95 KiB        88.53 KiB
+  dist\js\5674.f0a12cef.js               217.55 KiB        69.35 KiB
+  dist\js\8200.d4bc4e81.js               217.43 KiB        56.24 KiB
+  dist\js\1451.4ac810e1.js               101.38 KiB        35.50 KiB
+  dist\js\9071.90124933.js               78.83 KiB         28.41 KiB
+  dist\js\7593.8ebc3400.js               40.57 KiB         12.89 KiB
+  dist\js\5325.effe64a3.js               36.41 KiB         11.80 KiB
+  dist\js\9127.a0452e41.js               36.24 KiB         12.41 KiB
+  dist\js\1207.11ab64b1.js               35.30 KiB         11.37 KiB
+  dist\js\1024.9c518e4d.js               32.24 KiB         9.42 KiB
+  dist\js\3968.378fdb5a.js               29.51 KiB         9.81 KiB
+  dist\js\3002.b8925fe0.js               28.27 KiB         8.77 KiB
+  dist\js\8326.c2965d0d.js               26.28 KiB         7.50 KiB
+  dist\js\8420.29bd225b.js               24.54 KiB         9.07 KiB
+  dist\js\8011.3e011e5f.js               23.71 KiB         8.05 KiB
+  dist\js\7158.318ef569.js               23.28 KiB         7.00 KiB
+  dist\js\8470.38d17959.js               22.25 KiB         7.66 KiB
+  dist\js\5857.5fded0d3.js               20.48 KiB         6.15 KiB
+  dist\js\543.98493e8d.js                17.91 KiB         6.36 KiB
+  dist\js\3408.913ce8a9.js               17.56 KiB         5.38 KiB
+  dist\js\4013.be58cb76.js               16.88 KiB         5.20 KiB
+  dist\js\2559.5d4ede1d.js               15.59 KiB         5.97 KiB
+  dist\js\9699.8ca88776.js               15.30 KiB         4.89 KiB
+  dist\js\806.2f7c242f.js                15.22 KiB         5.13 KiB
+  dist\js\5885.f04a3a24.js               14.56 KiB         5.37 KiB
+  dist\js\2815.314fb20a.js               13.82 KiB         5.00 KiB
+  dist\js\2008.85fbe4b3.js               13.70 KiB         4.86 KiB
+  dist\js\5376.9d45576b.js               13.50 KiB         5.36 KiB
+  dist\js\4650.8d368310.js               12.88 KiB         5.32 KiB
+  dist\js\878.6eff671a.js                12.02 KiB         4.52 KiB
+  dist\js\8853.5fb2dbfa.js               11.83 KiB         3.99 KiB
+  dist\js\5795.5fdb9237.js               11.27 KiB         4.07 KiB
+  dist\js\7690.54a2642f.js               10.97 KiB         4.30 KiB
+  dist\js\3294.0a754286.js               10.92 KiB         4.31 KiB
+  dist\js\9372.36559123.js               10.92 KiB         4.52 KiB
+  dist\js\3787.018b737b.js               10.42 KiB         4.37 KiB
+  dist\js\8002.89ff4849.js               10.22 KiB         3.55 KiB
+  dist\js\7581.159f849c.js               10.18 KiB         4.30 KiB
+  dist\js\2520.ae939782.js               9.90 KiB          4.08 KiB
+  dist\js\235.4caa3857.js                9.85 KiB          3.73 KiB
+  dist\js\9059.ee1f3631.js               9.81 KiB          3.74 KiB
+  dist\js\3381.d4cb9478.js               9.71 KiB          4.02 KiB
+  dist\js\64.242aaadf.js                 9.56 KiB          3.23 KiB
+  dist\js\4782.3ca47838.js               9.32 KiB          3.57 KiB
+  dist\js\3723.38914ae7.js               9.24 KiB          3.22 KiB
+  dist\js\1814.6cc174b8.js               8.91 KiB          2.95 KiB
+  dist\js\4583.2f5ac2e7.js               8.88 KiB          2.35 KiB
+  dist\js\1096.d79c61a6.js               8.81 KiB          2.92 KiB
+  dist\js\3509.87d74329.js               8.73 KiB          2.55 KiB
+  dist\js\1861.f73c717a.js               8.71 KiB          3.43 KiB
+  dist\js\4320.4b245579.js               8.33 KiB          2.84 KiB
+  dist\js\9818.96852fff.js               8.25 KiB          3.06 KiB
+  dist\js\6589.0c525fd3.js               8.05 KiB          3.33 KiB
+  dist\js\4147.7995558d.js               7.70 KiB          3.02 KiB
+  dist\js\6399.be8705a1.js               7.58 KiB          3.24 KiB
+  dist\js\1365.380c8711.js               7.49 KiB          3.24 KiB
+  dist\js\694.3343a4a6.js                7.32 KiB          2.40 KiB
+  dist\js\9053.9b1d462b.js               7.32 KiB          2.55 KiB
+  dist\js\435.af192401.js                7.22 KiB          2.68 KiB
+  dist\js\1698.1c2dab68.js               7.02 KiB          2.87 KiB
+  dist\js\8901.1dc3fafe.js               6.91 KiB          2.37 KiB
+  dist\js\9602.f1edb803.js               6.25 KiB          2.87 KiB
+  dist\js\7044.cc4bc583.js               6.06 KiB          2.27 KiB
+  dist\js\3205.fd51e29e.js               6.00 KiB          2.22 KiB
+  dist\js\5879.c27f0de5.js               5.90 KiB          2.46 KiB
+  dist\js\5281.f35141de.js               5.84 KiB          2.50 KiB
+  dist\js\3385.e94fa33f.js               5.68 KiB          2.38 KiB
+  dist\js\5234.bf1557fc.js               5.41 KiB          2.23 KiB
+  dist\js\8604.8b4c2c8c.js               5.37 KiB          2.25 KiB
+  dist\js\6425.77d4ed17.js               5.37 KiB          2.21 KiB
+  dist\js\7374.4ae46e3f.js               4.82 KiB          1.89 KiB
+  dist\js\3380.c332d4f1.js               4.72 KiB          2.00 KiB
+  dist\js\5437.7eab72b0.js               4.45 KiB          1.93 KiB
+  dist\js\8496.57eadf6a.js               4.45 KiB          1.73 KiB
+  dist\js\9198.6ca19ade.js               4.33 KiB          1.86 KiB
+  dist\js\7866.c1bad1eb.js               4.30 KiB          1.38 KiB
+  dist\js\2365.66479ba2.js               3.82 KiB          1.72 KiB
+  dist\js\3562.1e6539da.js               3.80 KiB          1.52 KiB
+  dist\js\9264.47388b58.js               3.66 KiB          1.64 KiB
+  dist\js\2283.d0d8b5ec.js               2.90 KiB          1.18 KiB
+  dist\css\chunk-vendors.f12903d4.css    521.01 KiB        96.92 KiB
+  dist\css\8200.defe5d6f.css             85.59 KiB         23.46 KiB
+  dist\css\5674.9bf75392.css             81.82 KiB         12.78 KiB
+  dist\css\1024.a721e892.css             28.26 KiB         5.08 KiB
+  dist\css\1207.ecee732b.css             28.06 KiB         5.54 KiB
+  dist\css\5325.99bb984c.css             24.29 KiB         5.40 KiB
+  dist\css\7593.e955a8ac.css             21.55 KiB         4.74 KiB
+  dist\css\2559.24885c35.css             20.42 KiB         3.61 KiB
+  dist\css\5885.24885c35.css             20.42 KiB         3.61 KiB
+  dist\css\5857.0bfc66d5.css             15.22 KiB         2.68 KiB
+  dist\css\5376.af52fba1.css             14.15 KiB         2.25 KiB
+  dist\css\8011.fe199010.css             13.32 KiB         2.77 KiB
+  dist\css\878.dc07db01.css              13.14 KiB         1.82 KiB
+  dist\css\1814.d1d09267.css             13.04 KiB         3.08 KiB
+  dist\css\8470.98c3db1d.css             13.01 KiB         2.59 KiB
+  dist\css\8002.73cba204.css             12.70 KiB         2.74 KiB
+  dist\css\3968.3f767f6e.css             12.29 KiB         2.67 KiB
+  dist\css\806.11414378.css              11.02 KiB         2.56 KiB
+  dist\css\4013.bd44601f.css             10.69 KiB         2.88 KiB
+  dist\css\7158.30ec4496.css             10.23 KiB         2.12 KiB
+  dist\css\1698.380ff3fa.css             10.01 KiB         2.99 KiB
+  dist\css\2008.3f6b02d7.css             9.99 KiB          2.57 KiB
+  dist\css\543.ba917240.css              9.29 KiB          2.16 KiB
+  dist\css\3002.ffcd4288.css             8.60 KiB          1.81 KiB
+  dist\css\9059.09481d34.css             7.73 KiB          1.93 KiB
+  dist\css\3408.c3c6fc22.css             7.44 KiB          1.25 KiB
+  dist\css\2815.da1ef14c.css             7.39 KiB          1.36 KiB
+  dist\css\8901.65cd8716.css             7.11 KiB          1.59 KiB
+  dist\css\694.52ff500b.css              7.00 KiB          1.69 KiB
+  dist\css\9264.64bc9540.css             6.81 KiB          1.58 KiB
+  dist\css\6589.d270c66a.css             5.97 KiB          1.69 KiB
+  dist\css\3381.9023a493.css             5.50 KiB          1.40 KiB
+  dist\css\9699.58539c31.css             5.49 KiB          1.46 KiB
+  dist\css\2365.6f17cffc.css             5.47 KiB          1.48 KiB
+  dist\css\2283.6d8a0091.css             4.81 KiB          1.42 KiB
+  dist\css\4650.5456e78a.css             4.58 KiB          1.20 KiB
+  dist\css\2520.0a6afe1f.css             4.29 KiB          1.26 KiB
+  dist\css\1096.b82b75ca.css             4.23 KiB          0.96 KiB
+  dist\css\7581.24f20213.css             3.40 KiB          1.12 KiB
+  dist\css\5795.9602baab.css             2.81 KiB          0.70 KiB
+  dist\css\8496.eaf1f007.css             2.75 KiB          0.99 KiB
+  dist\css\6399.af1004d5.css             2.39 KiB          0.64 KiB
+  dist\css\9602.473473b9.css             2.37 KiB          0.83 KiB
+  dist\css\3509.dddf02f0.css             2.18 KiB          0.61 KiB
+  dist\css\4782.cc7b7810.css             1.67 KiB          0.52 KiB
+  dist\css\3562.15e3d103.css             1.57 KiB          0.47 KiB
+  dist\css\3294.7768e973.css             1.40 KiB          0.51 KiB
+  dist\css\435.d25d7b8e.css              1.22 KiB          0.35 KiB
+  dist\css\7866.0b6253a0.css             0.97 KiB          0.28 KiB
+  dist\css\4147.ef977c23.css             0.89 KiB          0.30 KiB
+  dist\css\1365.aa6067c4.css             0.78 KiB          0.29 KiB
+  dist\css\1861.8797d0b7.css             0.78 KiB          0.29 KiB
+  dist\css\app.7070cd9e.css              0.71 KiB          0.42 KiB
+  dist\css\235.ed57b4dd.css              0.70 KiB          0.28 KiB
+  dist\css\3205.da135cf5.css             0.63 KiB          0.32 KiB
+  dist\css\9053.7532d483.css             0.60 KiB          0.24 KiB
+  dist\css\4320.9f1d8259.css             0.58 KiB          0.23 KiB
+  dist\css\8326.d952cadd.css             0.56 KiB          0.26 KiB
+  dist\css\64.9f8c01cf.css               0.42 KiB          0.20 KiB
+  dist\css\8853.4161b663.css             0.33 KiB          0.19 KiB
+  dist\css\9198.eeb866fc.css             0.31 KiB          0.19 KiB
+  dist\css\5437.16623568.css             0.29 KiB          0.18 KiB
+  dist\css\9818.485c0446.css             0.29 KiB          0.18 KiB
+  dist\css\3380.39ae18f3.css             0.27 KiB          0.17 KiB
+  dist\css\3385.2cae9930.css             0.27 KiB          0.17 KiB
+  dist\css\5281.7fbf4765.css             0.27 KiB          0.17 KiB
+  dist\css\5879.573e72cc.css             0.27 KiB          0.17 KiB
+  dist\css\8604.92a4c643.css             0.27 KiB          0.17 KiB
+  dist\css\6425.d117cc0a.css             0.23 KiB          0.16 KiB
+  dist\css\5234.2caebde9.css             0.20 KiB          0.15 KiB
+  dist\css\7044.6f375a63.css             0.20 KiB          0.15 KiB
+  dist\css\7374.83d13e7c.css             0.19 KiB          0.14 KiB
+
+  Images and other types of assets omitted.
+  Build at: 2026-12-01T12:03:12.605Z - Hash: 3a39402fcb581e2e - Time: 59327ms
+
+ DONE  Build complete. The dist directory is ready to be deployed.
+ INFO  Check out deployment instructions at https://cli.vuejs.org/guide/deployment.html
+       

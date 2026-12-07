@@ -68,8 +68,8 @@ func TestCreditMySQLIntegration(t *testing.T) {
 			_ = db.Where("id IN ?", ids).Delete(&model.User{}).Error
 		}
 	}
-	cleanup()
-	defer cleanup()
+	// 不清理临时账号，方便后台查流水
+	_ = cleanup
 
 	boss := model.User{
 		Username: bossName, Nickname: "credit-boss", Password: "x", Salt: "x",
@@ -88,7 +88,7 @@ func TestCreditMySQLIntegration(t *testing.T) {
 	}
 
 	svc := NewCreditService(db)
-	cfgSys := &types.SystemConfig{CreditLeverage: 5, CreditDirectRate: 0.5}
+	cfgSys := &types.SystemConfig{CreditLeverage: 5, CreditDirectRate: 0.5, CreditTeamRate: 0.1, CreditSmallMinPower: 1000, CreditLegacyMinPower: 10000}
 
 	// 1) boss 自投 1万 → Max=5万，Available=0
 	if err := db.Create(&model.Order{
@@ -106,7 +106,7 @@ func TestCreditMySQLIntegration(t *testing.T) {
 	}
 	t.Logf("[1] boss self-invest OK max=%v avail=%v", b.CreditMax, b.CreditAvailable)
 
-	// 2) 直推 child 投入 10万 → boss avail += 5万（封顶）
+	// 2) 直推 child 投入 10万 → boss avail += 5万（不封顶）
 	if err := db.Create(&model.Order{
 		UserId: child.Id, Username: childName, OrderNo: "IT-CHILD-" + tag,
 		Status: types.OrderZyz, Sales: 100000, Power: 500000, NowPower: 500000, PayWay: "it",
@@ -126,22 +126,22 @@ func TestCreditMySQLIntegration(t *testing.T) {
 	}
 	t.Logf("[2] downline grant OK boss.avail=%v child.max=%v", b.CreditAvailable, c.CreditMax)
 
-	// 3) 再投 20万仍不超 Max
+	// 3) 再投 20万 → avail 再加 10万（不受 Max 封顶）
 	if err := svc.GrantAvailableFromDirect(db, boss.Id, 200000, cfgSys, childName); err != nil {
 		t.Fatal(err)
 	}
 	b = loadUser(t, db, boss.Id)
-	if b.CreditAvailable != 50000 {
-		t.Fatalf("cap failed avail=%v", b.CreditAvailable)
+	if b.CreditAvailable != 150000 {
+		t.Fatalf("no-cap avail want 150000 got %v", b.CreditAvailable)
 	}
-	t.Logf("[3] cap OK avail=%v", b.CreditAvailable)
+	t.Logf("[3] no-cap OK avail=%v", b.CreditAvailable)
 
 	// 4) 授信报单花掉 2万：avail↓ debt↑ max 同步扣 2万
 	if err := svc.SpendForGift(db, boss.Id, bossName, 20000, "IT-GIFT-"+tag, childName, cfgSys); err != nil {
 		t.Fatal(err)
 	}
 	b = loadUser(t, db, boss.Id)
-	if b.CreditAvailable != 30000 || b.CreditDebt != 20000 || b.CreditMax != 30000 {
+	if b.CreditAvailable != 130000 || b.CreditDebt != 20000 || b.CreditMax != 30000 {
 		t.Fatalf("after spend avail=%v debt=%v max=%v", b.CreditAvailable, b.CreditDebt, b.CreditMax)
 	}
 	t.Logf("[4] spend OK avail=%v debt=%v", b.CreditAvailable, b.CreditDebt)
@@ -160,7 +160,7 @@ func TestCreditMySQLIntegration(t *testing.T) {
 	if b.CreditDebt != 15000 {
 		t.Fatalf("debt=%v want 15000", b.CreditDebt)
 	}
-	if b.CreditAvailable != 30000 {
+	if b.CreditAvailable != 130000 {
 		t.Fatalf("scheme A fail: avail restored to %v", b.CreditAvailable)
 	}
 	if b.Power != powerBefore {
@@ -187,9 +187,7 @@ func TestCreditMySQLIntegration(t *testing.T) {
 		_ = svc.RecalcMax(db, real.Id, cfgSys)
 		real = loadUser(t, db, real.Id)
 		t.Logf("[7] real user test id=%d max=%v avail=%v debt=%v", real.Id, real.CreditMax, real.CreditAvailable, real.CreditDebt)
-		if real.CreditAvailable > real.CreditMax+1e-6 {
-			t.Fatalf("invariant broken: avail > max")
-		}
+		// v2：Available 可大于 Max，只校验债务非负
 		if real.CreditDebt < 0 {
 			t.Fatalf("negative debt")
 		}

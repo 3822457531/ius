@@ -11,6 +11,7 @@ import (
 	"chatplus/utils/resp"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -87,8 +88,10 @@ func (h *Sora2Handler) Generate(c *gin.Context) {
 	// if data.Style == "" {
 	// 	data.Style = "realistic"
 	// }
-	if data.Model == "" {
-		data.Model = "doubao-seedance-2-0-fast-260128"
+	data.Model = "zhenzhen-video-muse"
+	data.Duration = strconv.Itoa(normalizeVideoDuration(data.Duration))
+	if len(data.Images) > 9 {
+		data.Images = data.Images[:9]
 	}
 	// if data.Steps == 0 {
 	// 	data.Steps = 30
@@ -266,7 +269,7 @@ func (h *Sora2Handler) Remove(c *gin.Context) {
 
 	// 生成中且未超时不可删除；已完成、失败可删除
 	if job.Status == "processing" || job.Status == "pending" {
-		if time.Now().Before(job.CreatedAt.Add(10 * time.Minute)) {
+		if time.Now().Before(job.CreatedAt.Add(30 * time.Minute)) {
 			resp.ERROR(c, "视频生成中，请稍后再删除")
 			return
 		}
@@ -317,15 +320,16 @@ func (h *Sora2Handler) GetProgress(c *gin.Context) {
 		return
 	}
 
-	// 超时兜底：10分钟仍未完成，直接标记失败并返回失败状态
-	if job.Status == "processing" && time.Since(job.CreatedAt) > 10*time.Minute {
-		timeoutMsg := "任务超时(10分钟未完成)"
+	if job.Status == "processing" && time.Since(job.CreatedAt) > 30*time.Minute {
+		timeoutMsg := "任务超时(30分钟未完成)"
 		_ = h.DB.Model(&model.Sora2Job{Id: job.Id}).UpdateColumns(map[string]interface{}{
 			"status":  "failed",
 			"err_msg": timeoutMsg,
 		}).Error
 		job.Status = "failed"
 		job.ErrMsg = timeoutMsg
+	} else if job.Status == "processing" {
+		_ = h.sora2Service.RefreshProcessingJob(&job)
 	}
 
 	duration := ""
@@ -399,6 +403,23 @@ func (h *Sora2Handler) GetProgress(c *gin.Context) {
 	resp.SUCCESS(c, progressData)
 }
 
+func normalizeVideoDuration(raw string) int {
+	n := 10
+	raw = strings.TrimSpace(raw)
+	if raw != "" {
+		if v, err := strconv.Atoi(raw); err == nil {
+			n = v
+		}
+	}
+	if n < 2 {
+		n = 2
+	}
+	if n > 10 {
+		n = 10
+	}
+	return n
+}
+
 // calculatePower 计算消耗的算力
 func (h *Sora2Handler) calculatePower(duration, quality, model string) int {
 	// 使用默认算力值，可以根据 duration、quality、model 计算不同的算力消耗
@@ -429,7 +450,7 @@ func (h *Sora2Handler) mapStatusToProgress(status string) string {
 	case "pending":
 		return "0"
 	case "processing":
-		return "50"
+		return "0"
 	case "completed":
 		return "100"
 	case "failed":

@@ -148,7 +148,7 @@
         </el-tabs>
 
         <div class="block">
-          <el-input placeholder="请输入密码(8-16位)"
+          <el-input placeholder="请输入密码(6-16位)"
                     maxlength="16" size="large"
                     v-model="data.password" show-password
                     autocomplete="off">
@@ -161,7 +161,7 @@
         </div>
 
         <div class="block">
-          <el-input placeholder="重复密码(8-16位)"
+          <el-input placeholder="重复密码(6-16位)"
                     size="large" maxlength="16" v-model="data.repass" show-password
                     autocomplete="off">
             <template #prefix>
@@ -312,8 +312,8 @@ const submitRegister = () => {
     return ElMessage.error('请输入合法的邮箱地址');
   }
 
-  if (data.value.password.length < 8) {
-    return ElMessage.error('密码的长度为8-16个字符');
+  if (data.value.password.length < 6) {
+    return ElMessage.error('密码的长度为6-16个字符');
   }
   if (data.value.repass !== data.value.password) {
     return ElMessage.error('两次输入密码不一致');

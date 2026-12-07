@@ -234,8 +234,8 @@ func (h *UserHandler) Register(c *gin.Context) {
 		resp.ERROR(c, "请填写完整信息")
 		return
 	}
-	if len(data.Password) < 8 {
-		resp.ERROR(c, "密码长度不能少于8个字符")
+	if len(data.Password) < 6 {
+		resp.ERROR(c, "密码长度不能少于6个字符")
 		return
 	}
 
@@ -2147,7 +2147,7 @@ LIMIT ?
 		var rechargeResults []rechargeResult
 		_ = h.DB.Table("chatgpt_orders").
 			Select("user_id, COALESCE(SUM(sales), 0) as total").
-			Where("user_id IN ?", userIDs).
+			Where("user_id IN ? AND (pay_way IS NULL OR pay_way = '' OR pay_way <> ?)", userIDs, "alliance_topup").
 			Group("user_id").
 			Scan(&rechargeResults).Error
 		for _, r := range rechargeResults {

@@ -175,16 +175,22 @@ func (s *AppServer) Run(db *gorm.DB) error {
 			s.SysConfig.MgmtStaticPro = 0.1
 		}
 		if _, ok := rawSystem["credit_leverage"]; !ok {
-			s.SysConfig.CreditLeverage = 5
+			s.SysConfig.CreditLeverage = 2
 		}
 		if _, ok := rawSystem["credit_direct_rate"]; !ok {
 			s.SysConfig.CreditDirectRate = 0.5
+		}
+		if _, ok := rawSystem["credit_team_rate"]; !ok {
+			s.SysConfig.CreditTeamRate = 0.1
+		}
+		if _, ok := rawSystem["credit_small_min_power"]; !ok {
+			s.SysConfig.CreditSmallMinPower = 1000
 		}
 		if _, ok := rawSystem["credit_legacy_min_power"]; !ok {
 			s.SysConfig.CreditLegacyMinPower = 10000
 		}
 		if _, ok := rawSystem["credit_legacy_max"]; !ok {
-			s.SysConfig.CreditLegacyMax = 50000
+			s.SysConfig.CreditLegacyMax = 20000
 		}
 		// credit_legacy_cutoff 故意不给默认值：留空 = 不启用老会员分段，
 		// 避免升级后自动把所有人切成老会员。
@@ -200,7 +206,7 @@ func (s *AppServer) Run(db *gorm.DB) error {
 			s.SysConfig.EnabledAppMusic = true
 		}
 		if _, ok := rawSystem["enabled_app_video"]; !ok {
-			s.SysConfig.EnabledAppVideo = false
+			s.SysConfig.EnabledAppVideo = true
 		}
 		if _, ok := rawSystem["enabled_app_ppt"]; !ok {
 			s.SysConfig.EnabledAppPpt = true

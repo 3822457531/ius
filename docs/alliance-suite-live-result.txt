@@ -1,0 +1,465 @@
+﻿=== RUN   TestAllianceConcurrency
+=== RUN   TestAllianceConcurrency/涓婃灦鍚嶉鍙厑璁镐竴涓姹傛姠鍒?
+2026/12/03 22:32:32 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:108 [33mSLOW SQL >= 200ms
+[0m[31;1m[695.584ms] [33m[rows:1][35m INSERT INTO `chatgpt_users` (`created_at`,`updated_at`,`username`,`nickname`,`password`,`avatar`,`salt`,`power`,`coin`,`dj_coin`,`chat_config_json`,`image_hub_custom_apps_json`,`chat_roles_json`,`chat_models_json`,`expired_time`,`status`,`last_login_at`,`last_login_ip`,`vip`,`lev`,`lev_since_at`,`floor`,`div`,`zj_fid`,`jj_fid`,`san_fid`,`si_fid`,`fids_json`,`is_partner`,`sign_in_streak`,`last_sign_in_date`,`agent_num`,`is_jh`,`jihuo_ex_reinvest_count`,`login_ip`,`login_address`,`mail`,`eth_address`,`alipay_account`,`default_payment_type`,`allow_trade`,`allow_q2`,`allow_mint`,`allow_placement`,`is_auditor`,`is_cs`,`credit_max`,`credit_max_floor`,`credit_available`,`credit_debt`) VALUES ('2026-12-03 22:32:32.399','2026-12-03 22:32:32.399','__al_qs2224832100','qs','5d8520b6e26b7fdf724445dc6ed57b917d6e0571ad21eb968fbabab33153fbbb','','altsalt1',0,0,0,'','','','',0,true,0,'',false,0,NULL,0,'',0,0,0,0,'',0,0,NULL,0,1,0,'','','','','','',true,true,true,false,false,false,0,0,0,0)[0m
+
+2026/12/03 22:32:33 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:114 [33mSLOW SQL >= 200ms
+[0m[31;1m[694.840ms] [33m[rows:1][35m INSERT INTO `chatgpt_orders` (`created_at`,`updated_at`,`user_id`,`product_id`,`username`,`order_no`,`trade_no`,`subject`,`amount`,`status`,`remark`,`pay_time`,`pay_way`,`deleted_at`,`power`,`now_power`,`js_power`,`sales`,`price`) VALUES ('2026-12-03 22:32:33.095','2026-12-03 22:32:33.095',6972,0,'__al_qs2224832100','qs2224832100','','',0,'8','',0,'tg',NULL,250000,250000,0,50000,0)[0m
+
+2026/12/03 22:32:43 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:269 [33mSLOW SQL >= 200ms
+[0m[31;1m[346.440ms] [33m[rows:1][35m SELECT count(*) FROM `chatgpt_alliance_listings` WHERE owner_id = 6972 AND zone = 'exchange' AND status = 1[0m
+=== RUN   TestAllianceConcurrency/浣欓鍙涓€鍗曟椂涓嶈兘瓒呭彂
+
+2026/12/03 22:32:44 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:108 [33mSLOW SQL >= 200ms
+[0m[31;1m[1071.419ms] [33m[rows:1][35m INSERT INTO `chatgpt_users` (`created_at`,`updated_at`,`username`,`nickname`,`password`,`avatar`,`salt`,`power`,`coin`,`dj_coin`,`chat_config_json`,`image_hub_custom_apps_json`,`chat_roles_json`,`chat_models_json`,`expired_time`,`status`,`last_login_at`,`last_login_ip`,`vip`,`lev`,`lev_since_at`,`floor`,`div`,`zj_fid`,`jj_fid`,`san_fid`,`si_fid`,`fids_json`,`is_partner`,`sign_in_streak`,`last_sign_in_date`,`agent_num`,`is_jh`,`jihuo_ex_reinvest_count`,`login_ip`,`login_address`,`mail`,`eth_address`,`alipay_account`,`default_payment_type`,`allow_trade`,`allow_q2`,`allow_mint`,`allow_placement`,`is_auditor`,`is_cs`,`credit_max`,`credit_max_floor`,`credit_available`,`credit_debt`) VALUES ('2026-12-03 22:32:43.566','2026-12-03 22:32:43.566','__al_es2224832100','es','5d8520b6e26b7fdf724445dc6ed57b917d6e0571ad21eb968fbabab33153fbbb','','altsalt1',0,0,0,'','','','',0,true,0,'',false,0,NULL,0,'',0,0,0,0,'',0,0,NULL,0,1,0,'','','','','','',true,true,true,false,false,false,0,0,0,0)[0m
+
+2026/12/03 22:32:45 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:114 [33mSLOW SQL >= 200ms
+[0m[31;1m[1083.218ms] [33m[rows:1][35m INSERT INTO `chatgpt_orders` (`created_at`,`updated_at`,`user_id`,`product_id`,`username`,`order_no`,`trade_no`,`subject`,`amount`,`status`,`remark`,`pay_time`,`pay_way`,`deleted_at`,`power`,`now_power`,`js_power`,`sales`,`price`) VALUES ('2026-12-03 22:32:44.642','2026-12-03 22:32:44.642',6973,0,'__al_es2224832100','es2224832100','','',0,'8','',0,'tg',NULL,500000,500000,0,100000,0)[0m
+
+2026/12/03 22:32:48 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:108 [33mSLOW SQL >= 200ms
+[0m[31;1m[692.066ms] [33m[rows:1][35m INSERT INTO `chatgpt_users` (`created_at`,`updated_at`,`username`,`nickname`,`password`,`avatar`,`salt`,`power`,`coin`,`dj_coin`,`chat_config_json`,`image_hub_custom_apps_json`,`chat_roles_json`,`chat_models_json`,`expired_time`,`status`,`last_login_at`,`last_login_ip`,`vip`,`lev`,`lev_since_at`,`floor`,`div`,`zj_fid`,`jj_fid`,`san_fid`,`si_fid`,`fids_json`,`is_partner`,`sign_in_streak`,`last_sign_in_date`,`agent_num`,`is_jh`,`jihuo_ex_reinvest_count`,`login_ip`,`login_address`,`mail`,`eth_address`,`alipay_account`,`default_payment_type`,`allow_trade`,`allow_q2`,`allow_mint`,`allow_placement`,`is_auditor`,`is_cs`,`credit_max`,`credit_max_floor`,`credit_available`,`credit_debt`) VALUES ('2026-12-03 22:32:47.698','2026-12-03 22:32:47.698','__al_eb2224832100','eb','5d8520b6e26b7fdf724445dc6ed57b917d6e0571ad21eb968fbabab33153fbbb','','altsalt1',8080,0,0,'','','','',0,true,0,'',false,0,NULL,0,'',0,0,0,0,'',0,0,NULL,0,1,0,'','','','','','',true,true,true,false,false,false,0,0,0,0)[0m
+
+2026/12/03 22:33:01 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:229 [33mSLOW SQL >= 200ms
+[0m[31;1m[517.455ms] [33m[rows:1][35m SELECT * FROM `chatgpt_users` WHERE `chatgpt_users`.`id` = 6974 ORDER BY `chatgpt_users`.`id` LIMIT 1[0m
+
+2026/12/03 22:33:02 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:248 [33mSLOW SQL >= 200ms
+[0m[31;1m[344.929ms] [33m[rows:1][35m SELECT count(*) FROM `chatgpt_orders` WHERE user_id IN (6974,6973) AND `chatgpt_orders`.`deleted_at` IS NULL[0m
+=== RUN   TestAllianceConcurrency/骞跺彂鏀跺崟鍙粨绠椾竴娆?
+2026/12/03 22:33:02 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:108 [33mSLOW SQL >= 200ms
+[0m[31;1m[692.652ms] [33m[rows:1][35m INSERT INTO `chatgpt_users` (`created_at`,`updated_at`,`username`,`nickname`,`password`,`avatar`,`salt`,`power`,`coin`,`dj_coin`,`chat_config_json`,`image_hub_custom_apps_json`,`chat_roles_json`,`chat_models_json`,`expired_time`,`status`,`last_login_at`,`last_login_ip`,`vip`,`lev`,`lev_since_at`,`floor`,`div`,`zj_fid`,`jj_fid`,`san_fid`,`si_fid`,`fids_json`,`is_partner`,`sign_in_streak`,`last_sign_in_date`,`agent_num`,`is_jh`,`jihuo_ex_reinvest_count`,`login_ip`,`login_address`,`mail`,`eth_address`,`alipay_account`,`default_payment_type`,`allow_trade`,`allow_q2`,`allow_mint`,`allow_placement`,`is_auditor`,`is_cs`,`credit_max`,`credit_max_floor`,`credit_available`,`credit_debt`) VALUES ('2026-12-03 22:33:02.442','2026-12-03 22:33:02.442','__al_ds2224832100','ds','5d8520b6e26b7fdf724445dc6ed57b917d6e0571ad21eb968fbabab33153fbbb','','altsalt1',0,0,0,'','','','',0,true,0,'',false,0,NULL,0,'',0,0,0,0,'',0,0,NULL,0,1,0,'','','','','','',true,true,true,false,false,false,0,0,0,0)[0m
+
+2026/12/03 22:33:04 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:114 [33mSLOW SQL >= 200ms
+[0m[31;1m[1074.118ms] [33m[rows:1][35m INSERT INTO `chatgpt_orders` (`created_at`,`updated_at`,`user_id`,`product_id`,`username`,`order_no`,`trade_no`,`subject`,`amount`,`status`,`remark`,`pay_time`,`pay_way`,`deleted_at`,`power`,`now_power`,`js_power`,`sales`,`price`) VALUES ('2026-12-03 22:33:03.135','2026-12-03 22:33:03.135',6975,0,'__al_ds2224832100','ds2224832100','','',0,'8','',0,'tg',NULL,500000,500000,0,100000,0)[0m
+
+2026/12/03 22:33:06 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:108 [33mSLOW SQL >= 200ms
+[0m[31;1m[688.690ms] [33m[rows:1][35m INSERT INTO `chatgpt_users` (`created_at`,`updated_at`,`username`,`nickname`,`password`,`avatar`,`salt`,`power`,`coin`,`dj_coin`,`chat_config_json`,`image_hub_custom_apps_json`,`chat_roles_json`,`chat_models_json`,`expired_time`,`status`,`last_login_at`,`last_login_ip`,`vip`,`lev`,`lev_since_at`,`floor`,`div`,`zj_fid`,`jj_fid`,`san_fid`,`si_fid`,`fids_json`,`is_partner`,`sign_in_streak`,`last_sign_in_date`,`agent_num`,`is_jh`,`jihuo_ex_reinvest_count`,`login_ip`,`login_address`,`mail`,`eth_address`,`alipay_account`,`default_payment_type`,`allow_trade`,`allow_q2`,`allow_mint`,`allow_placement`,`is_auditor`,`is_cs`,`credit_max`,`credit_max_floor`,`credit_available`,`credit_debt`) VALUES ('2026-12-03 22:33:06.438','2026-12-03 22:33:06.438','__al_db2224832100','db','5d8520b6e26b7fdf724445dc6ed57b917d6e0571ad21eb968fbabab33153fbbb','','altsalt1',100000,0,0,'','','','',0,true,0,'',false,0,NULL,0,'',0,0,0,0,'',0,0,NULL,0,1,0,'','','','','','',true,true,true,false,false,false,0,0,0,0)[0m
+
+2026/12/03 22:33:17 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:229 [33mSLOW SQL >= 200ms
+[0m[31;1m[1235.479ms] [33m[rows:1][35m SELECT * FROM `chatgpt_users` WHERE `chatgpt_users`.`id` = 6975 ORDER BY `chatgpt_users`.`id` LIMIT 1[0m
+
+2026/12/03 22:33:17 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:237 [33mSLOW SQL >= 200ms
+[0m[31;1m[731.541ms] [33m[rows:1][35m SELECT * FROM `chatgpt_power_pool` WHERE id = 1 ORDER BY `chatgpt_power_pool`.`id` LIMIT 1[0m
+
+2026/12/03 22:33:18 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:248 [33mSLOW SQL >= 200ms
+[0m[31;1m[347.186ms] [33m[rows:1][35m SELECT count(*) FROM `chatgpt_orders` WHERE user_id IN (6976,6975) AND `chatgpt_orders`.`deleted_at` IS NULL[0m
+
+2026/12/03 22:33:25 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:229 [33mSLOW SQL >= 200ms
+[0m[31;1m[1066.395ms] [33m[rows:1][35m SELECT * FROM `chatgpt_users` WHERE `chatgpt_users`.`id` = 6975 ORDER BY `chatgpt_users`.`id` LIMIT 1[0m
+
+2026/12/03 22:33:26 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:248 [33mSLOW SQL >= 200ms
+[0m[31;1m[727.333ms] [33m[rows:1][35m SELECT count(*) FROM `chatgpt_orders` WHERE user_id IN (6976,6975) AND `chatgpt_orders`.`deleted_at` IS NULL[0m
+
+2026/12/03 22:33:26 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:237 [33mSLOW SQL >= 200ms
+[0m[31;1m[344.623ms] [33m[rows:1][35m SELECT * FROM `chatgpt_power_pool` WHERE id = 1 ORDER BY `chatgpt_power_pool`.`id` LIMIT 1[0m
+=== RUN   TestAllianceConcurrency/骞跺彂鎶ュ崟鍙墸涓€娆?
+2026/12/03 22:33:27 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:108 [33mSLOW SQL >= 200ms
+[0m[31;1m[690.624ms] [33m[rows:1][35m INSERT INTO `chatgpt_users` (`created_at`,`updated_at`,`username`,`nickname`,`password`,`avatar`,`salt`,`power`,`coin`,`dj_coin`,`chat_config_json`,`image_hub_custom_apps_json`,`chat_roles_json`,`chat_models_json`,`expired_time`,`status`,`last_login_at`,`last_login_ip`,`vip`,`lev`,`lev_since_at`,`floor`,`div`,`zj_fid`,`jj_fid`,`san_fid`,`si_fid`,`fids_json`,`is_partner`,`sign_in_streak`,`last_sign_in_date`,`agent_num`,`is_jh`,`jihuo_ex_reinvest_count`,`login_ip`,`login_address`,`mail`,`eth_address`,`alipay_account`,`default_payment_type`,`allow_trade`,`allow_q2`,`allow_mint`,`allow_placement`,`is_auditor`,`is_cs`,`credit_max`,`credit_max_floor`,`credit_available`,`credit_debt`) VALUES ('2026-12-03 22:33:26.759','2026-12-03 22:33:26.759','__al_gg2224832100','gg','5d8520b6e26b7fdf724445dc6ed57b917d6e0571ad21eb968fbabab33153fbbb','','altsalt1',2020,0,0,'','','','',0,true,0,'',false,0,NULL,0,'',0,0,0,0,'',0,0,NULL,0,1,0,'','','','','','',true,true,true,false,false,false,0,0,0,0)[0m
+
+2026/12/03 22:33:28 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:114 [33mSLOW SQL >= 200ms
+[0m[31;1m[1067.289ms] [33m[rows:1][35m INSERT INTO `chatgpt_orders` (`created_at`,`updated_at`,`user_id`,`product_id`,`username`,`order_no`,`trade_no`,`subject`,`amount`,`status`,`remark`,`pay_time`,`pay_way`,`deleted_at`,`power`,`now_power`,`js_power`,`sales`,`price`) VALUES ('2026-12-03 22:33:27.453','2026-12-03 22:33:27.453',6977,0,'__al_gg2224832100','gg2224832100','','',0,'8','',0,'tg',NULL,5000,5000,0,1000,0)[0m
+
+2026/12/03 22:33:31 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:108 [33mSLOW SQL >= 200ms
+[0m[31;1m[695.044ms] [33m[rows:1][35m INSERT INTO `chatgpt_users` (`created_at`,`updated_at`,`username`,`nickname`,`password`,`avatar`,`salt`,`power`,`coin`,`dj_coin`,`chat_config_json`,`image_hub_custom_apps_json`,`chat_roles_json`,`chat_models_json`,`expired_time`,`status`,`last_login_at`,`last_login_ip`,`vip`,`lev`,`lev_since_at`,`floor`,`div`,`zj_fid`,`jj_fid`,`san_fid`,`si_fid`,`fids_json`,`is_partner`,`sign_in_streak`,`last_sign_in_date`,`agent_num`,`is_jh`,`jihuo_ex_reinvest_count`,`login_ip`,`login_address`,`mail`,`eth_address`,`alipay_account`,`default_payment_type`,`allow_trade`,`allow_q2`,`allow_mint`,`allow_placement`,`is_auditor`,`is_cs`,`credit_max`,`credit_max_floor`,`credit_available`,`credit_debt`) VALUES ('2026-12-03 22:33:31.242','2026-12-03 22:33:31.242','__al_gr2224832100','gr','5d8520b6e26b7fdf724445dc6ed57b917d6e0571ad21eb968fbabab33153fbbb','','altsalt1',0,0,0,'','','','',0,true,0,'',false,0,NULL,0,'',0,0,0,0,'',0,0,NULL,0,1,0,'','','','','','',true,true,true,false,false,false,0,0,0,0)[0m
+
+2026/12/03 22:33:34 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:333 [33mSLOW SQL >= 200ms
+[0m[31;1m[344.435ms] [33m[rows:1][35m SELECT count(*) FROM `chatgpt_invite_codes` WHERE code = '24832100'[0m
+
+2026/12/03 22:33:35 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:337 [33mSLOW SQL >= 200ms
+[0m[31;1m[1069.958ms] [33m[rows:1][35m INSERT INTO `chatgpt_invite_codes` (`user_id`,`f_id`,`code`,`hits`,`reg_num`,`created_at`) VALUES (6978,'','24832100',0,0,'2026-12-03 22:33:34.621')[0m
+
+2026/12/03 22:33:35 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:237 [33mSLOW SQL >= 200ms
+[0m[31;1m[344.162ms] [33m[rows:1][35m SELECT * FROM `chatgpt_power_pool` WHERE id = 1 ORDER BY `chatgpt_power_pool`.`id` LIMIT 1[0m
+
+2026/12/03 22:33:36 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:248 [33mSLOW SQL >= 200ms
+[0m[31;1m[345.945ms] [33m[rows:1][35m SELECT count(*) FROM `chatgpt_orders` WHERE user_id IN (6978) AND `chatgpt_orders`.`deleted_at` IS NULL[0m
+
+2026/12/03 22:33:47 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:229 [33mSLOW SQL >= 200ms
+[0m[31;1m[691.409ms] [33m[rows:1][35m SELECT * FROM `chatgpt_users` WHERE `chatgpt_users`.`id` = 6977 ORDER BY `chatgpt_users`.`id` LIMIT 1[0m
+
+2026/12/03 22:33:47 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:248 [33mSLOW SQL >= 200ms
+[0m[31;1m[346.335ms] [33m[rows:1][35m SELECT count(*) FROM `chatgpt_orders` WHERE user_id IN (6978) AND `chatgpt_orders`.`deleted_at` IS NULL[0m
+
+2026/12/03 22:33:47 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:237 [33mSLOW SQL >= 200ms
+[0m[31;1m[344.851ms] [33m[rows:1][35m SELECT * FROM `chatgpt_power_pool` WHERE id = 1 ORDER BY `chatgpt_power_pool`.`id` LIMIT 1[0m
+
+2026/12/03 22:33:49 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:73 [33mSLOW SQL >= 200ms
+[0m[31;1m[1452.747ms] [33m[rows:0][35m DELETE FROM `chatgpt_alliance_messages` WHERE sender_id IN (6972,6973,6974,6975,6976,6977,6978) OR receiver_id IN (6972,6973,6974,6975,6976,6977,6978)[0m
+
+2026/12/03 22:33:50 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:76 [33mSLOW SQL >= 200ms
+[0m[31;1m[696.735ms] [33m[rows:2][35m DELETE FROM `chatgpt_alliance_deals` WHERE buyer_id IN (6972,6973,6974,6975,6976,6977,6978) OR seller_id IN (6972,6973,6974,6975,6976,6977,6978)[0m
+
+2026/12/03 22:33:50 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:79 [33mSLOW SQL >= 200ms
+[0m[31;1m[699.248ms] [33m[rows:3][35m DELETE FROM `chatgpt_alliance_listings` WHERE owner_id IN (6972,6973,6974,6975,6976,6977,6978)[0m
+
+2026/12/03 22:33:51 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:82 [33mSLOW SQL >= 200ms
+[0m[31;1m[697.045ms] [33m[rows:7][35m DELETE FROM `chatgpt_orders` WHERE user_id IN (6972,6973,6974,6975,6976,6977,6978)[0m
+
+2026/12/03 22:33:52 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:85 [33mSLOW SQL >= 200ms
+[0m[31;1m[693.306ms] [33m[rows:7][35m DELETE FROM `chatgpt_power_logs` WHERE user_id IN (6972,6973,6974,6975,6976,6977,6978)[0m
+
+2026/12/03 22:33:54 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:88 [33mSLOW SQL >= 200ms
+[0m[31;1m[2240.130ms] [33m[rows:1][35m DELETE FROM `chatgpt_invite_codes` WHERE user_id IN (6972,6973,6974,6975,6976,6977,6978)[0m
+
+2026/12/03 22:33:55 [32mD:/workSpace/gptai/ius/api/handler/alliance_concurrency_test.go:91 [33mSLOW SQL >= 200ms
+[0m[31;1m[691.528ms] [33m[rows:7][35m DELETE FROM `chatgpt_users` WHERE id IN (6972,6973,6974,6975,6976,6977,6978)[0m
+--- PASS: TestAllianceConcurrency (83.93s)
+    --- PASS: TestAllianceConcurrency/涓婃灦鍚嶉鍙厑璁镐竴涓姹傛姠鍒?(11.17s)
+    --- PASS: TestAllianceConcurrency/浣欓鍙涓€鍗曟椂涓嶈兘瓒呭彂 (18.88s)
+    --- PASS: TestAllianceConcurrency/骞跺彂鏀跺崟鍙粨绠椾竴娆?(24.32s)
+    --- PASS: TestAllianceConcurrency/骞跺彂鎶ュ崟鍙墸涓€娆?(21.35s)
+=== RUN   TestAllianceListingLimits
+--- PASS: TestAllianceListingLimits (0.00s)
+=== RUN   TestAllianceEscrowHTTP
+
+2026/12/03 22:33:56 [32mD:/workSpace/gptai/ius/api/handler/alliance_http_test.go:79 [33mSLOW SQL >= 200ms
+[0m[31;1m[667.353ms] [33m[rows:1][35m INSERT INTO `chatgpt_users` (`created_at`,`updated_at`,`username`,`nickname`,`password`,`avatar`,`salt`,`power`,`coin`,`dj_coin`,`chat_config_json`,`image_hub_custom_apps_json`,`chat_roles_json`,`chat_models_json`,`expired_time`,`status`,`last_login_at`,`last_login_ip`,`vip`,`lev`,`lev_since_at`,`floor`,`div`,`zj_fid`,`jj_fid`,`san_fid`,`si_fid`,`fids_json`,`is_partner`,`sign_in_streak`,`last_sign_in_date`,`agent_num`,`is_jh`,`jihuo_ex_reinvest_count`,`login_ip`,`login_address`,`mail`,`eth_address`,`alipay_account`,`default_payment_type`,`allow_trade`,`allow_q2`,`allow_mint`,`allow_placement`,`is_auditor`,`is_cs`,`credit_max`,`credit_max_floor`,`credit_available`,`credit_debt`) VALUES ('2026-12-03 22:33:56.275','2026-12-03 22:33:56.275','__al_seller6107708000','seller','5d8520b6e26b7fdf724445dc6ed57b917d6e0571ad21eb968fbabab33153fbbb','','altsalt1',0,0,0,'','','','',0,true,0,'',false,0,NULL,0,'',0,0,0,0,'',0,0,NULL,0,1,0,'','','','','','',true,true,true,false,false,false,0,0,0,0)[0m
+
+2026/12/03 22:33:57 [32mD:/workSpace/gptai/ius/api/handler/alliance_http_test.go:84 [33mSLOW SQL >= 200ms
+[0m[31;1m[663.728ms] [33m[rows:1][35m INSERT INTO `chatgpt_orders` (`created_at`,`updated_at`,`user_id`,`product_id`,`username`,`order_no`,`trade_no`,`subject`,`amount`,`status`,`remark`,`pay_time`,`pay_way`,`deleted_at`,`power`,`now_power`,`js_power`,`sales`,`price`) VALUES ('2026-12-03 22:33:56.94','2026-12-03 22:33:56.94',6979,0,'__al_seller6107708000','seller6107708000','','',0,'8','',0,'tg',NULL,250000,250000,0,50000,0)[0m
+
+2026/12/03 22:34:00 [32mD:/workSpace/gptai/ius/api/handler/alliance_http_test.go:79 [33mSLOW SQL >= 200ms
+[0m[31;1m[1048.553ms] [33m[rows:1][35m INSERT INTO `chatgpt_users` (`created_at`,`updated_at`,`username`,`nickname`,`password`,`avatar`,`salt`,`power`,`coin`,`dj_coin`,`chat_config_json`,`image_hub_custom_apps_json`,`chat_roles_json`,`chat_models_json`,`expired_time`,`status`,`last_login_at`,`last_login_ip`,`vip`,`lev`,`lev_since_at`,`floor`,`div`,`zj_fid`,`jj_fid`,`san_fid`,`si_fid`,`fids_json`,`is_partner`,`sign_in_streak`,`last_sign_in_date`,`agent_num`,`is_jh`,`jihuo_ex_reinvest_count`,`login_ip`,`login_address`,`mail`,`eth_address`,`alipay_account`,`default_payment_type`,`allow_trade`,`allow_q2`,`allow_mint`,`allow_placement`,`is_auditor`,`is_cs`,`credit_max`,`credit_max_floor`,`credit_available`,`credit_debt`) VALUES ('2026-12-03 22:34:00.042','2026-12-03 22:34:00.042','__al_buyer6107708000','buyer','5d8520b6e26b7fdf724445dc6ed57b917d6e0571ad21eb968fbabab33153fbbb','','altsalt1',100000,0,0,'','','','',0,true,0,'',false,0,NULL,0,'',0,0,0,0,'',0,0,NULL,0,1,0,'','','','','','',true,true,true,false,false,false,0,0,0,0)[0m
+
+2026/12/03 22:34:03 [32mD:/workSpace/gptai/ius/api/handler/alliance_http_test.go:79 [33mSLOW SQL >= 200ms
+[0m[31;1m[664.345ms] [33m[rows:1][35m INSERT INTO `chatgpt_users` (`created_at`,`updated_at`,`username`,`nickname`,`password`,`avatar`,`salt`,`power`,`coin`,`dj_coin`,`chat_config_json`,`image_hub_custom_apps_json`,`chat_roles_json`,`chat_models_json`,`expired_time`,`status`,`last_login_at`,`last_login_ip`,`vip`,`lev`,`lev_since_at`,`floor`,`div`,`zj_fid`,`jj_fid`,`san_fid`,`si_fid`,`fids_json`,`is_partner`,`sign_in_streak`,`last_sign_in_date`,`agent_num`,`is_jh`,`jihuo_ex_reinvest_count`,`login_ip`,`login_address`,`mail`,`eth_address`,`alipay_account`,`default_payment_type`,`allow_trade`,`allow_q2`,`allow_mint`,`allow_placement`,`is_auditor`,`is_cs`,`credit_max`,`credit_max_floor`,`credit_available`,`credit_debt`) VALUES ('2026-12-03 22:34:03.005','2026-12-03 22:34:03.005','__al_outsider6107708000','outsider','5d8520b6e26b7fdf724445dc6ed57b917d6e0571ad21eb968fbabab33153fbbb','','altsalt1',0,0,0,'','','','',0,true,0,'',false,0,NULL,0,'',0,0,0,0,'',0,0,NULL,0,1,0,'','','','','','',true,true,true,false,false,false,0,0,0,0)[0m
+
+2026/12/03 22:34:04 [32mD:/workSpace/gptai/ius/api/handler/alliance_http_test.go:84 [33mSLOW SQL >= 200ms
+[0m[31;1m[667.504ms] [33m[rows:1][35m INSERT INTO `chatgpt_orders` (`created_at`,`updated_at`,`user_id`,`product_id`,`username`,`order_no`,`trade_no`,`subject`,`amount`,`status`,`remark`,`pay_time`,`pay_way`,`deleted_at`,`power`,`now_power`,`js_power`,`sales`,`price`) VALUES ('2026-12-03 22:34:03.668','2026-12-03 22:34:03.668',6981,0,'__al_outsider6107708000','outsider6107708000','','',0,'8','',0,'tg',NULL,5000,5000,0,1000,0)[0m
+
+2026/12/03 22:34:06 [32mD:/workSpace/gptai/ius/api/handler/alliance_http_test.go:79 [33mSLOW SQL >= 200ms
+[0m[31;1m[661.823ms] [33m[rows:1][35m INSERT INTO `chatgpt_users` (`created_at`,`updated_at`,`username`,`nickname`,`password`,`avatar`,`salt`,`power`,`coin`,`dj_coin`,`chat_config_json`,`image_hub_custom_apps_json`,`chat_roles_json`,`chat_models_json`,`expired_time`,`status`,`last_login_at`,`last_login_ip`,`vip`,`lev`,`lev_since_at`,`floor`,`div`,`zj_fid`,`jj_fid`,`san_fid`,`si_fid`,`fids_json`,`is_partner`,`sign_in_streak`,`last_sign_in_date`,`agent_num`,`is_jh`,`jihuo_ex_reinvest_count`,`login_ip`,`login_address`,`mail`,`eth_address`,`alipay_account`,`default_payment_type`,`allow_trade`,`allow_q2`,`allow_mint`,`allow_placement`,`is_auditor`,`is_cs`,`credit_max`,`credit_max_floor`,`credit_available`,`credit_debt`) VALUES ('2026-12-03 22:34:06.073','2026-12-03 22:34:06.073','__al_star16107708000','star1','5d8520b6e26b7fdf724445dc6ed57b917d6e0571ad21eb968fbabab33153fbbb','','altsalt1',0,0,0,'','','','',0,true,0,'',false,0,NULL,0,'',0,0,0,0,'',0,0,NULL,0,1,0,'','','','','','',true,true,true,false,false,false,0,0,0,0)[0m
+
+2026/12/03 22:34:07 [32mD:/workSpace/gptai/ius/api/handler/alliance_http_test.go:84 [33mSLOW SQL >= 200ms
+[0m[31;1m[663.976ms] [33m[rows:1][35m INSERT INTO `chatgpt_orders` (`created_at`,`updated_at`,`user_id`,`product_id`,`username`,`order_no`,`trade_no`,`subject`,`amount`,`status`,`remark`,`pay_time`,`pay_way`,`deleted_at`,`power`,`now_power`,`js_power`,`sales`,`price`) VALUES ('2026-12-03 22:34:06.735','2026-12-03 22:34:06.735',6982,0,'__al_star16107708000','star16107708000','','',0,'8','',0,'tg',NULL,50000,50000,0,10000,0)[0m
+
+2026/12/03 22:34:10 [32mD:/workSpace/gptai/ius/api/handler/alliance_http_test.go:79 [33mSLOW SQL >= 200ms
+[0m[31;1m[1410.942ms] [33m[rows:1][35m INSERT INTO `chatgpt_users` (`created_at`,`updated_at`,`username`,`nickname`,`password`,`avatar`,`salt`,`power`,`coin`,`dj_coin`,`chat_config_json`,`image_hub_custom_apps_json`,`chat_roles_json`,`chat_models_json`,`expired_time`,`status`,`last_login_at`,`last_login_ip`,`vip`,`lev`,`lev_since_at`,`floor`,`div`,`zj_fid`,`jj_fid`,`san_fid`,`si_fid`,`fids_json`,`is_partner`,`sign_in_streak`,`last_sign_in_date`,`agent_num`,`is_jh`,`jihuo_ex_reinvest_count`,`login_ip`,`login_address`,`mail`,`eth_address`,`alipay_account`,`default_payment_type`,`allow_trade`,`allow_q2`,`allow_mint`,`allow_placement`,`is_auditor`,`is_cs`,`credit_max`,`credit_max_floor`,`credit_available`,`credit_debt`) VALUES ('2026-12-03 22:34:09.502','2026-12-03 22:34:09.502','__al_star36107708000','star3','5d8520b6e26b7fdf724445dc6ed57b917d6e0571ad21eb968fbabab33153fbbb','','altsalt1',0,0,0,'','','','',0,true,0,'',false,0,NULL,0,'',0,0,0,0,'',0,0,NULL,0,1,0,'','','','','','',true,true,true,false,false,false,0,0,0,0)[0m
+
+2026/12/03 22:34:11 [32mD:/workSpace/gptai/ius/api/handler/alliance_http_test.go:84 [33mSLOW SQL >= 200ms
+[0m[31;1m[667.172ms] [33m[rows:1][35m INSERT INTO `chatgpt_orders` (`created_at`,`updated_at`,`user_id`,`product_id`,`username`,`order_no`,`trade_no`,`subject`,`amount`,`status`,`remark`,`pay_time`,`pay_way`,`deleted_at`,`power`,`now_power`,`js_power`,`sales`,`price`) VALUES ('2026-12-03 22:34:10.914','2026-12-03 22:34:10.914',6983,0,'__al_star36107708000','star36107708000','','',0,'8','',0,'tg',NULL,500000,500000,0,100000,0)[0m
+    alliance_http_test.go:121: expected rejection: map[string]interface {}{"code":0, "data":map[string]interface {}{"createdAt":1.796308462365e+12, "id":"144", "image":"/images/product.png", "limitReady":false, "maxPower":0, "minPower":0, "name":"private6107708000", "ownerId":"6981", "payPower":8000, "phone":"", "price":150, "product":"private6107708000", "productAmount":700, "profitPower":0, "ratio":0, "status":1, "url":"https://example.com/product", "zone":"private"}}
+
+2026/12/03 22:34:23 [32mD:/workSpace/gptai/ius/api/handler/alliance_http_test.go:69 [33mSLOW SQL >= 200ms
+[0m[31;1m[664.190ms] [33m[rows:0][35m DELETE FROM `chatgpt_alliance_messages` WHERE sender_id IN (6979,6980,6981,6982,6983) OR receiver_id IN (6979,6980,6981,6982,6983)[0m
+
+2026/12/03 22:34:24 [32mD:/workSpace/gptai/ius/api/handler/alliance_http_test.go:70 [33mSLOW SQL >= 200ms
+[0m[31;1m[1040.028ms] [33m[rows:0][35m DELETE FROM `chatgpt_alliance_deals` WHERE buyer_id IN (6979,6980,6981,6982,6983) OR seller_id IN (6979,6980,6981,6982,6983)[0m
+
+2026/12/03 22:34:25 [32mD:/workSpace/gptai/ius/api/handler/alliance_http_test.go:71 [33mSLOW SQL >= 200ms
+[0m[31;1m[1038.896ms] [33m[rows:3][35m DELETE FROM `chatgpt_alliance_listings` WHERE owner_id IN (6979,6980,6981,6982,6983)[0m
+
+2026/12/03 22:34:26 [32mD:/workSpace/gptai/ius/api/handler/alliance_http_test.go:72 [33mSLOW SQL >= 200ms
+[0m[31;1m[669.921ms] [33m[rows:4][35m DELETE FROM `chatgpt_orders` WHERE user_id IN (6979,6980,6981,6982,6983)[0m
+
+2026/12/03 22:34:27 [32mD:/workSpace/gptai/ius/api/handler/alliance_http_test.go:73 [33mSLOW SQL >= 200ms
+[0m[31;1m[1038.357ms] [33m[rows:0][35m DELETE FROM `chatgpt_power_logs` WHERE user_id IN (6979,6980,6981,6982,6983)[0m
+
+2026/12/03 22:34:28 [32mD:/workSpace/gptai/ius/api/handler/alliance_http_test.go:74 [33mSLOW SQL >= 200ms
+[0m[31;1m[1037.577ms] [33m[rows:5][35m DELETE FROM `chatgpt_users` WHERE id IN (6979,6980,6981,6982,6983)[0m
+--- FAIL: TestAllianceEscrowHTTP (33.30s)
+=== RUN   TestAllianceInMemoryEscrow
+=== RUN   TestAllianceInMemoryEscrow/exchange
+=== RUN   TestAllianceInMemoryEscrow/profit
+--- PASS: TestAllianceInMemoryEscrow (0.04s)
+    --- PASS: TestAllianceInMemoryEscrow/exchange (0.02s)
+    --- PASS: TestAllianceInMemoryEscrow/profit (0.02s)
+=== RUN   TestAllianceInMemoryInvalidPayments
+=== RUN   TestAllianceInMemoryInvalidPayments/self
+=== RUN   TestAllianceInMemoryInvalidPayments/zone_mismatch
+=== RUN   TestAllianceInMemoryInvalidPayments/missing_listing
+=== RUN   TestAllianceInMemoryInvalidPayments/missing_power
+--- PASS: TestAllianceInMemoryInvalidPayments (0.02s)
+    --- PASS: TestAllianceInMemoryInvalidPayments/self (0.00s)
+    --- PASS: TestAllianceInMemoryInvalidPayments/zone_mismatch (0.00s)
+    --- PASS: TestAllianceInMemoryInvalidPayments/missing_listing (0.00s)
+    --- PASS: TestAllianceInMemoryInvalidPayments/missing_power (0.00s)
+=== RUN   TestAllianceInMemorySettlementRollback
+--- PASS: TestAllianceInMemorySettlementRollback (0.01s)
+=== RUN   TestAllianceInMemoryListingPermissions
+--- PASS: TestAllianceInMemoryListingPermissions (0.02s)
+=== RUN   TestAllianceInMemoryChat
+--- PASS: TestAllianceInMemoryChat (0.06s)
+=== RUN   TestAllianceRouteInventory
+    alliance_suite_test.go:346: 鑱旂洘璺敱鍏?10 鏉★細涓嬫灦/閲嶆柊涓婃灦宸插叿澶囷紝鍒犻櫎浠嶆湭鎻愪緵
+--- PASS: TestAllianceRouteInventory (0.11s)
+=== RUN   TestAllianceDelistedListingIsInvisible
+--- PASS: TestAllianceDelistedListingIsInvisible (0.11s)
+=== RUN   TestAllianceListingOffline
+=== RUN   TestAllianceListingOffline/鏈汉涓嬫灦鍚庝粬浜轰笉鍙銆佹湰浜哄彲瑙?=== RUN   TestAllianceListingOffline/閲嶅涓嬫灦淇濇寔骞傜瓑
+=== RUN   TestAllianceListingOffline/浠栦汉涓嬫灦琚嫆涓旂姸鎬佷笉鍙?=== RUN   TestAllianceListingOffline/闈炴硶鍏ュ弬琚嫆
+=== RUN   TestAllianceListingOffline/閲嶆柊涓婃灦瑕侀噸鏂版牳閿€鍚嶉
+=== RUN   TestAllianceListingOffline/涓嬫灦涓嶆墦鏂繘琛屼腑鐨勬墭绠¤鍗?--- PASS: TestAllianceListingOffline (0.70s)
+    --- PASS: TestAllianceListingOffline/鏈汉涓嬫灦鍚庝粬浜轰笉鍙銆佹湰浜哄彲瑙?(0.11s)
+    --- PASS: TestAllianceListingOffline/閲嶅涓嬫灦淇濇寔骞傜瓑 (0.11s)
+    --- PASS: TestAllianceListingOffline/浠栦汉涓嬫灦琚嫆涓旂姸鎬佷笉鍙?(0.12s)
+    --- PASS: TestAllianceListingOffline/闈炴硶鍏ュ弬琚嫆 (0.11s)
+    --- PASS: TestAllianceListingOffline/閲嶆柊涓婃灦瑕侀噸鏂版牳閿€鍚嶉 (0.13s)
+    --- PASS: TestAllianceListingOffline/涓嬫灦涓嶆墦鏂繘琛屼腑鐨勬墭绠¤鍗?(0.13s)
+=== RUN   TestAllianceListingCreateAndQuota
+=== RUN   TestAllianceListingCreateAndQuota/绉佸煙鏃犲閾惧彲涓婃灦
+=== RUN   TestAllianceListingCreateAndQuota/1鏄熶細鍛樻棤鍏煙棰濆害浣嗗彲涓婄鍩?=== RUN   TestAllianceListingCreateAndQuota/鏅€氫細鍛樻棤浠讳綍涓婃灦鏉冮檺
+=== RUN   TestAllianceListingCreateAndQuota/鍏煙棰濆害鎸夊垎鍖虹嫭绔嬭鏁?--- PASS: TestAllianceListingCreateAndQuota (0.47s)
+    --- PASS: TestAllianceListingCreateAndQuota/绉佸煙鏃犲閾惧彲涓婃灦 (0.13s)
+    --- PASS: TestAllianceListingCreateAndQuota/1鏄熶細鍛樻棤鍏煙棰濆害浣嗗彲涓婄鍩?(0.12s)
+    --- PASS: TestAllianceListingCreateAndQuota/鏅€氫細鍛樻棤浠讳綍涓婃灦鏉冮檺 (0.11s)
+    --- PASS: TestAllianceListingCreateAndQuota/鍏煙棰濆害鎸夊垎鍖虹嫭绔嬭鏁?(0.11s)
+=== RUN   TestAllianceListingQuotaBoundaries
+=== RUN   TestAllianceListingQuotaBoundaries/鏈揪鏈€浣庨棬妲?=== RUN   TestAllianceListingQuotaBoundaries/999_鏈揪妗?=== RUN   TestAllianceListingQuotaBoundaries/1000_鏅€氫細鍛?=== RUN   TestAllianceListingQuotaBoundaries/4998_浠嶆槸鏅€氫細鍛?=== RUN   TestAllianceListingQuotaBoundaries/4999_杈圭晫褰抇VIP
+=== RUN   TestAllianceListingQuotaBoundaries/9999_浠嶆槸_VIP
+=== RUN   TestAllianceListingQuotaBoundaries/10000_杈圭晫褰抇1_鏄?=== RUN   TestAllianceListingQuotaBoundaries/49999_浠嶆槸_1_鏄?=== RUN   TestAllianceListingQuotaBoundaries/50000_杈圭晫褰抇2_鏄?=== RUN   TestAllianceListingQuotaBoundaries/99999_浠嶆槸_2_鏄?=== RUN   TestAllianceListingQuotaBoundaries/100000_杈圭晫褰抇3_鏄?=== RUN   TestAllianceListingQuotaBoundaries/300000_浠嶆槸_3_鏄?--- PASS: TestAllianceListingQuotaBoundaries (0.00s)
+    --- PASS: TestAllianceListingQuotaBoundaries/鏈揪鏈€浣庨棬妲?(0.00s)
+    --- PASS: TestAllianceListingQuotaBoundaries/999_鏈揪妗?(0.00s)
+    --- PASS: TestAllianceListingQuotaBoundaries/1000_鏅€氫細鍛?(0.00s)
+    --- PASS: TestAllianceListingQuotaBoundaries/4998_浠嶆槸鏅€氫細鍛?(0.00s)
+    --- PASS: TestAllianceListingQuotaBoundaries/4999_杈圭晫褰抇VIP (0.00s)
+    --- PASS: TestAllianceListingQuotaBoundaries/9999_浠嶆槸_VIP (0.00s)
+    --- PASS: TestAllianceListingQuotaBoundaries/10000_杈圭晫褰抇1_鏄?(0.00s)
+    --- PASS: TestAllianceListingQuotaBoundaries/49999_浠嶆槸_1_鏄?(0.00s)
+    --- PASS: TestAllianceListingQuotaBoundaries/50000_杈圭晫褰抇2_鏄?(0.00s)
+    --- PASS: TestAllianceListingQuotaBoundaries/99999_浠嶆槸_2_鏄?(0.00s)
+    --- PASS: TestAllianceListingQuotaBoundaries/100000_杈圭晫褰抇3_鏄?(0.00s)
+    --- PASS: TestAllianceListingQuotaBoundaries/300000_浠嶆槸_3_鏄?(0.00s)
+=== RUN   TestAllianceTiersConfigurable
+--- PASS: TestAllianceTiersConfigurable (0.00s)
+=== RUN   TestAllianceListingValidationMatrix
+=== RUN   TestAllianceListingValidationMatrix/绌哄悕绉?=== RUN   TestAllianceListingValidationMatrix/绾┖鏍煎悕绉?=== RUN   TestAllianceListingValidationMatrix/128瀛楀悕绉?=== RUN   TestAllianceListingValidationMatrix/129瀛楀悕绉?=== RUN   TestAllianceListingValidationMatrix/涓枃128瀛?=== RUN   TestAllianceListingValidationMatrix/涓枃129瀛?=== RUN   TestAllianceListingValidationMatrix/闈炴硶鍗忚
+=== RUN   TestAllianceListingValidationMatrix/鏃犲崗璁?=== RUN   TestAllianceListingValidationMatrix/绌洪摼鎺?=== RUN   TestAllianceListingValidationMatrix/ftp鍗忚
+=== RUN   TestAllianceListingValidationMatrix/鏀粯绠楀姏涓?
+=== RUN   TestAllianceListingValidationMatrix/鏀粯绠楀姏涓鸿礋
+=== RUN   TestAllianceListingValidationMatrix/鏁伴噺涓?
+=== RUN   TestAllianceListingValidationMatrix/缂烘渶浣庨檺棰?=== RUN   TestAllianceListingValidationMatrix/鏈€楂樹綆浜庢渶浣?=== RUN   TestAllianceListingValidationMatrix/閲戦瓒呬笂闄?=== RUN   TestAllianceListingValidationMatrix/璐熸暟浠锋牸
+=== RUN   TestAllianceListingValidationMatrix/闈炴硶鍒嗗尯
+=== RUN   TestAllianceListingValidationMatrix/璁╁埄鍖轰笉濉鍒╅鍒欒惤搴撲负0
+=== RUN   TestAllianceListingValidationMatrix/鍏戞崲鍖轰紶璁╁埄棰濅細琚竻闆?=== RUN   TestAllianceListingValidationMatrix/绉佸煙蹇界暐閾炬帴鏍￠獙浣嗕繚鐣欎环鏍?=== RUN   TestAllianceListingValidationMatrix/缂洪櫡-绉佸煙payPower涓?琚玤orm榛樿鍊兼敼鍐?    alliance_suite_test.go:672: 宸茬煡缂洪櫡锛氳姹?payPower=0锛屽疄闄呰惤搴?10000锛坓orm default:10000 瑕嗙洊闆跺€硷級
+--- PASS: TestAllianceListingValidationMatrix (2.49s)
+    --- PASS: TestAllianceListingValidationMatrix/绌哄悕绉?(0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/绾┖鏍煎悕绉?(0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/128瀛楀悕绉?(0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/129瀛楀悕绉?(0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/涓枃128瀛?(0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/涓枃129瀛?(0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/闈炴硶鍗忚 (0.13s)
+    --- PASS: TestAllianceListingValidationMatrix/鏃犲崗璁?(0.13s)
+    --- PASS: TestAllianceListingValidationMatrix/绌洪摼鎺?(0.13s)
+    --- PASS: TestAllianceListingValidationMatrix/ftp鍗忚 (0.13s)
+    --- PASS: TestAllianceListingValidationMatrix/鏀粯绠楀姏涓? (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/鏀粯绠楀姏涓鸿礋 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/鏁伴噺涓? (0.10s)
+    --- PASS: TestAllianceListingValidationMatrix/缂烘渶浣庨檺棰?(0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/鏈€楂樹綆浜庢渶浣?(0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/閲戦瓒呬笂闄?(0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/璐熸暟浠锋牸 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/闈炴硶鍒嗗尯 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/璁╁埄鍖轰笉濉鍒╅鍒欒惤搴撲负0 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/鍏戞崲鍖轰紶璁╁埄棰濅細琚竻闆?(0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/绉佸煙蹇界暐閾炬帴鏍￠獙浣嗕繚鐣欎环鏍?(0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/缂洪櫡-绉佸煙payPower涓?琚玤orm榛樿鍊兼敼鍐?(0.13s)
+=== RUN   TestAllianceListingEdit
+=== RUN   TestAllianceListingEdit/浣滆€呭彲鏀逛环骞朵繚鐣欏垎鍖?=== RUN   TestAllianceListingEdit/棰濆害鐢ㄦ弧鍚庝粛鍙紪杈?=== RUN   TestAllianceListingEdit/浠栦汉涓嶈兘鏀?=== RUN   TestAllianceListingEdit/绂佹璺ㄥ垎鍖烘惉绉?=== RUN   TestAllianceListingEdit/涓嶅瓨鍦ㄧ殑ID鎸夋柊澧炲鐞嗚€屼笉鏄姤閿?--- PASS: TestAllianceListingEdit (0.58s)
+    --- PASS: TestAllianceListingEdit/浣滆€呭彲鏀逛环骞朵繚鐣欏垎鍖?(0.13s)
+    --- PASS: TestAllianceListingEdit/棰濆害鐢ㄦ弧鍚庝粛鍙紪杈?(0.13s)
+    --- PASS: TestAllianceListingEdit/浠栦汉涓嶈兘鏀?(0.11s)
+    --- PASS: TestAllianceListingEdit/绂佹璺ㄥ垎鍖烘惉绉?(0.11s)
+    --- PASS: TestAllianceListingEdit/涓嶅瓨鍦ㄧ殑ID鎸夋柊澧炲鐞嗚€屼笉鏄姤閿?(0.11s)
+=== RUN   TestAllianceListingVisibility
+=== RUN   TestAllianceListingVisibility/浠栦汉鐪嬩笉鍒扮鍩?=== RUN   TestAllianceListingVisibility/浣滆€呰嚜宸辫兘鐪嬬鍩?=== RUN   TestAllianceListingVisibility/鍏煙鍟嗗搧鍙
+=== RUN   TestAllianceListingVisibility/绉佸煙鍟嗗搧涓嶈兘璧版墭绠″厬鎹?--- PASS: TestAllianceListingVisibility (0.12s)
+    --- PASS: TestAllianceListingVisibility/浠栦汉鐪嬩笉鍒扮鍩?(0.00s)
+    --- PASS: TestAllianceListingVisibility/浣滆€呰嚜宸辫兘鐪嬬鍩?(0.00s)
+    --- PASS: TestAllianceListingVisibility/鍏煙鍟嗗搧鍙 (0.00s)
+    --- PASS: TestAllianceListingVisibility/绉佸煙鍟嗗搧涓嶈兘璧版墭绠″厬鎹?(0.00s)
+=== RUN   TestAllianceExchangeEscrow
+=== RUN   TestAllianceExchangeEscrow/鍏戞崲鍖猴細浠樻銆佸彂鍗曘€佹敹鍗曘€佺粨绠椾竴娆?=== RUN   TestAllianceExchangeEscrow/璁╁埄鍖猴細鏀跺崟鐢熸垚涓や唤寰呴噴鏀?=== RUN   TestAllianceExchangeEscrow/寰呴噴鏀惧崟涓嶈鍏ヤ笂鏋惰祫鏍?=== RUN   TestAllianceExchangeEscrow/寰呴噴鏀惧崟浼氬崰鐢ㄥ鎶曟。浣嶆鏁帮紙褰撳墠瀹炵幇锛?    alliance_suite_test.go:890: 鍙戠幇锛氳仈鐩熻鍒╁緟閲婃斁鍗曪紙sales=2000锛変細璁″叆澶嶆姇妗ｄ綅娆℃暟锛?0 娆″悗璇ユ。浣嶆姤鍗曚細琚嫆
+=== RUN   TestAllianceExchangeEscrow/璁╁埄棰濅负0鏃跺彧鐢熸垚鍟嗗渚?--- PASS: TestAllianceExchangeEscrow (0.64s)
+    --- PASS: TestAllianceExchangeEscrow/鍏戞崲鍖猴細浠樻銆佸彂鍗曘€佹敹鍗曘€佺粨绠椾竴娆?(0.14s)
+    --- PASS: TestAllianceExchangeEscrow/璁╁埄鍖猴細鏀跺崟鐢熸垚涓や唤寰呴噴鏀?(0.14s)
+    --- PASS: TestAllianceExchangeEscrow/寰呴噴鏀惧崟涓嶈鍏ヤ笂鏋惰祫鏍?(0.12s)
+    --- PASS: TestAllianceExchangeEscrow/寰呴噴鏀惧崟浼氬崰鐢ㄥ鎶曟。浣嶆鏁帮紙褰撳墠瀹炵幇锛?(0.11s)
+    --- PASS: TestAllianceExchangeEscrow/璁╁埄棰濅负0鏃跺彧鐢熸垚鍟嗗渚?(0.13s)
+=== RUN   TestAllianceExchangeRejections
+=== RUN   TestAllianceExchangeRejections/鑷拱鑷崠
+=== RUN   TestAllianceExchangeRejections/鍒嗗尯浼€?=== RUN   TestAllianceExchangeRejections/鍟嗗搧涓嶅瓨鍦?=== RUN   TestAllianceExchangeRejections/鍟嗗搧ID涓虹┖
+=== RUN   TestAllianceExchangeRejections/鏈櫥褰?=== RUN   TestAllianceExchangeRejections/浣欓涓嶈冻涓嶅缓鍗?=== RUN   TestAllianceExchangeRejections/浣欓鎭板ソ绛変簬鎬婚鍙垚浜?=== RUN   TestAllianceExchangeRejections/闆朵綑棰濊鎷?=== RUN   TestAllianceExchangeRejections/鏀粯绠楀姏涓?鐨勫晢鍝佷笉鍙厬鎹?--- PASS: TestAllianceExchangeRejections (0.55s)
+    --- PASS: TestAllianceExchangeRejections/鑷拱鑷崠 (0.00s)
+    --- PASS: TestAllianceExchangeRejections/鍒嗗尯浼€?(0.00s)
+    --- PASS: TestAllianceExchangeRejections/鍟嗗搧涓嶅瓨鍦?(0.00s)
+    --- PASS: TestAllianceExchangeRejections/鍟嗗搧ID涓虹┖ (0.00s)
+    --- PASS: TestAllianceExchangeRejections/鏈櫥褰?(0.00s)
+    --- PASS: TestAllianceExchangeRejections/浣欓涓嶈冻涓嶅缓鍗?(0.11s)
+    --- PASS: TestAllianceExchangeRejections/浣欓鎭板ソ绛変簬鎬婚鍙垚浜?(0.11s)
+    --- PASS: TestAllianceExchangeRejections/闆朵綑棰濊鎷?(0.11s)
+    --- PASS: TestAllianceExchangeRejections/鏀粯绠楀姏涓?鐨勫晢鍝佷笉鍙厬鎹?(0.11s)
+=== RUN   TestAllianceExchangeLimits
+=== RUN   TestAllianceExchangeLimits/鍖洪棿鍐呮寜姣斾緥鎶樼畻绉垎
+=== RUN   TestAllianceExchangeLimits/浣庝簬鏈€浣庨檺棰濊鎷?=== RUN   TestAllianceExchangeLimits/楂樹簬鏈€楂橀檺棰濊鎷?=== RUN   TestAllianceExchangeLimits/杈圭晫鍊兼湰韬彲鎴愪氦
+=== RUN   TestAllianceExchangeLimits/涓嶄紶绠楀姏琚嫆
+=== RUN   TestAllianceExchangeLimits/浣欓涓嶈冻鎸夎緭鍏ラ噾棰濆垽鏂?=== RUN   TestAllianceExchangeLimits/娌℃湁鍖洪棿鐨勮€佸晢鍝佷笉鍙厬鎹?--- PASS: TestAllianceExchangeLimits (0.44s)
+    --- PASS: TestAllianceExchangeLimits/鍖洪棿鍐呮寜姣斾緥鎶樼畻绉垎 (0.11s)
+    --- PASS: TestAllianceExchangeLimits/浣庝簬鏈€浣庨檺棰濊鎷?(0.00s)
+    --- PASS: TestAllianceExchangeLimits/楂樹簬鏈€楂橀檺棰濊鎷?(0.00s)
+    --- PASS: TestAllianceExchangeLimits/杈圭晫鍊兼湰韬彲鎴愪氦 (0.00s)
+    --- PASS: TestAllianceExchangeLimits/涓嶄紶绠楀姏琚嫆 (0.00s)
+    --- PASS: TestAllianceExchangeLimits/浣欓涓嶈冻鎸夎緭鍏ラ噾棰濆垽鏂?(0.10s)
+    --- PASS: TestAllianceExchangeLimits/娌℃湁鍖洪棿鐨勮€佸晢鍝佷笉鍙厬鎹?(0.11s)
+=== RUN   TestAllianceProfitIsFixedPerDeal
+--- PASS: TestAllianceProfitIsFixedPerDeal (0.11s)
+=== RUN   TestAllianceExchangeSnapshot
+--- PASS: TestAllianceExchangeSnapshot (0.11s)
+=== RUN   TestAllianceDealStateMachine
+=== RUN   TestAllianceDealStateMachine/鍟嗗閲嶅鍙戝崟琚嫆
+=== RUN   TestAllianceDealStateMachine/璁㈠崟涓嶅瓨鍦?=== RUN   TestAllianceDealStateMachine/绉佸煙璁㈠崟涓嶈兘璧拌仈鐩熺‘璁?=== RUN   TestAllianceDealStateMachine/seller-ack_宸插簾寮冧笖涓嶆敼鍙樼姸鎬?=== RUN   TestAllianceDealStateMachine/缁撶畻澶辫触鏁翠綋鍥炴粴
+--- PASS: TestAllianceDealStateMachine (0.58s)
+    --- PASS: TestAllianceDealStateMachine/鍟嗗閲嶅鍙戝崟琚嫆 (0.11s)
+    --- PASS: TestAllianceDealStateMachine/璁㈠崟涓嶅瓨鍦?(0.11s)
+    --- PASS: TestAllianceDealStateMachine/绉佸煙璁㈠崟涓嶈兘璧拌仈鐩熺‘璁?(0.11s)
+    --- PASS: TestAllianceDealStateMachine/seller-ack_宸插簾寮冧笖涓嶆敼鍙樼姸鎬?(0.12s)
+    --- PASS: TestAllianceDealStateMachine/缁撶畻澶辫触鏁翠綋鍥炴粴 (0.12s)
+=== RUN   TestAllianceDealList
+--- PASS: TestAllianceDealList (0.13s)
+=== RUN   TestAllianceChatMessaging
+=== RUN   TestAllianceChatMessaging/涔板鍙戣捣銆佸晢瀹跺洖澶嶃€佸弻鏂归兘鑳借
+=== RUN   TestAllianceChatMessaging/2000瀛楅€氳繃銆?001瀛楁嫆缁濄€佺┖鐧芥嫆缁?=== RUN   TestAllianceChatMessaging/绗笁浜哄彲浠ヨ仈绯诲晢瀹讹紝浣嗚涓嶅埌浠栦汉瀵硅瘽
+=== RUN   TestAllianceChatMessaging/闈炴墍鏈夎€呬篃涓嶈兘鍚戦潪鎵€鏈夎€呯殑瀵规柟鍙戞秷鎭?=== RUN   TestAllianceChatMessaging/绉佸煙鍟嗗搧涓嶈兘绉佽亰
+=== RUN   TestAllianceChatMessaging/涓嶈兘鍜岃嚜宸辫亰
+=== RUN   TestAllianceChatMessaging/peerId_涓?鎴栦笉瀛樺湪
+=== RUN   TestAllianceChatMessaging/涓嶅瓨鍦ㄧ殑鍟嗗搧
+=== RUN   TestAllianceChatMessaging/鏈櫥褰?--- PASS: TestAllianceChatMessaging (0.13s)
+    --- PASS: TestAllianceChatMessaging/涔板鍙戣捣銆佸晢瀹跺洖澶嶃€佸弻鏂归兘鑳借 (0.00s)
+    --- PASS: TestAllianceChatMessaging/2000瀛楅€氳繃銆?001瀛楁嫆缁濄€佺┖鐧芥嫆缁?(0.00s)
+    --- PASS: TestAllianceChatMessaging/绗笁浜哄彲浠ヨ仈绯诲晢瀹讹紝浣嗚涓嶅埌浠栦汉瀵硅瘽 (0.00s)
+    --- PASS: TestAllianceChatMessaging/闈炴墍鏈夎€呬篃涓嶈兘鍚戦潪鎵€鏈夎€呯殑瀵规柟鍙戞秷鎭?(0.00s)
+    --- PASS: TestAllianceChatMessaging/绉佸煙鍟嗗搧涓嶈兘绉佽亰 (0.00s)
+    --- PASS: TestAllianceChatMessaging/涓嶈兘鍜岃嚜宸辫亰 (0.00s)
+    --- PASS: TestAllianceChatMessaging/peerId_涓?鎴栦笉瀛樺湪 (0.00s)
+    --- PASS: TestAllianceChatMessaging/涓嶅瓨鍦ㄧ殑鍟嗗搧 (0.00s)
+    --- PASS: TestAllianceChatMessaging/鏈櫥褰?(0.00s)
+=== RUN   TestAllianceChatConversationsAndLimit
+=== RUN   TestAllianceChatConversationsAndLimit/浼氳瘽鍒楄〃鎸夊晢鍝?鑱旂郴浜哄幓閲?=== RUN   TestAllianceChatConversationsAndLimit/鍙彇鏈€杩?00鏉′笖鏃堕棿鍗囧簭
+=== RUN   TestAllianceChatConversationsAndLimit/绌轰細璇濊繑鍥炵┖鏁扮粍鑰屼笉鏄痭ull
+--- PASS: TestAllianceChatConversationsAndLimit (0.39s)
+    --- PASS: TestAllianceChatConversationsAndLimit/浼氳瘽鍒楄〃鎸夊晢鍝?鑱旂郴浜哄幓閲?(0.11s)
+    --- PASS: TestAllianceChatConversationsAndLimit/鍙彇鏈€杩?00鏉′笖鏃堕棿鍗囧簭 (0.17s)
+    --- PASS: TestAllianceChatConversationsAndLimit/绌轰細璇濊繑鍥炵┖鏁扮粍鑰屼笉鏄痭ull (0.11s)
+=== RUN   TestAllianceChatConversationsByListing
+=== RUN   TestAllianceChatConversationsByListing/鍟嗗鎸夊晢鍝佽繃婊ょ湅鍒板涓挩璇㈣€?=== RUN   TestAllianceChatConversationsByListing/鍟嗗鍙︿竴浠跺晢鍝佸彧鏈夎嚜宸辩殑鍜ㄨ鑰?=== RUN   TestAllianceChatConversationsByListing/涔板鎸夊晢鍝佽繃婊ゅ彧鍓╁崠瀹朵竴涓绔?=== RUN   TestAllianceChatConversationsByListing/涔板鐪嬩笉鍒板埆浜虹殑浼氳瘽
+=== RUN   TestAllianceChatConversationsByListing/涓嶅甫listingId浠嶈繑鍥炲叏閮?--- PASS: TestAllianceChatConversationsByListing (0.11s)
+    --- PASS: TestAllianceChatConversationsByListing/鍟嗗鎸夊晢鍝佽繃婊ょ湅鍒板涓挩璇㈣€?(0.00s)
+    --- PASS: TestAllianceChatConversationsByListing/鍟嗗鍙︿竴浠跺晢鍝佸彧鏈夎嚜宸辩殑鍜ㄨ鑰?(0.00s)
+    --- PASS: TestAllianceChatConversationsByListing/涔板鎸夊晢鍝佽繃婊ゅ彧鍓╁崠瀹朵竴涓绔?(0.00s)
+    --- PASS: TestAllianceChatConversationsByListing/涔板鐪嬩笉鍒板埆浜虹殑浼氳瘽 (0.00s)
+    --- PASS: TestAllianceChatConversationsByListing/涓嶅甫listingId浠嶈繑鍥炲叏閮?(0.00s)
+=== RUN   TestAllianceChatUnreadAndTitles
+=== RUN   TestAllianceChatUnreadAndTitles/鍟嗗渚ф湭璇荤瓑浜庡鏂瑰彂鏉ョ殑鏉℃暟
+=== RUN   TestAllianceChatUnreadAndTitles/鑷繁鍙戠殑娑堟伅涓嶈鍏ヨ嚜宸辩殑鏈
+=== RUN   TestAllianceChatUnreadAndTitles/浼氳瘽鏍囬瑕佺礌榻愬叏涓旂敤username
+=== RUN   TestAllianceChatUnreadAndTitles/鎵撳紑浼氳瘽鍗冲凡璇?=== RUN   TestAllianceChatUnreadAndTitles/涔板鍐嶅彂涓€鏉￠噸鏂颁骇鐢熸湭璇?--- PASS: TestAllianceChatUnreadAndTitles (0.11s)
+    --- PASS: TestAllianceChatUnreadAndTitles/鍟嗗渚ф湭璇荤瓑浜庡鏂瑰彂鏉ョ殑鏉℃暟 (0.00s)
+    --- PASS: TestAllianceChatUnreadAndTitles/鑷繁鍙戠殑娑堟伅涓嶈鍏ヨ嚜宸辩殑鏈 (0.00s)
+    --- PASS: TestAllianceChatUnreadAndTitles/浼氳瘽鏍囬瑕佺礌榻愬叏涓旂敤username (0.00s)
+    --- PASS: TestAllianceChatUnreadAndTitles/鎵撳紑浼氳瘽鍗冲凡璇?(0.00s)
+    --- PASS: TestAllianceChatUnreadAndTitles/涔板鍐嶅彂涓€鏉￠噸鏂颁骇鐢熸湭璇?(0.00s)
+=== RUN   TestAllianceComplaint
+=== RUN   TestAllianceComplaint/甯﹁鍗曞彿鐨勬姇璇夎惤鍒板鏈嶄細璇?=== RUN   TestAllianceComplaint/绌烘姇璇夎鎷?=== RUN   TestAllianceComplaint/2000瀛楅€氳繃銆?001瀛楁嫆缁?=== RUN   TestAllianceComplaint/鍥剧墖绫诲瀷鏍￠獙
+=== RUN   TestAllianceComplaint/涓や釜鐢ㄦ埛浼氳瘽浜掔浉闅旂
+--- PASS: TestAllianceComplaint (0.27s)
+    --- PASS: TestAllianceComplaint/甯﹁鍗曞彿鐨勬姇璇夎惤鍒板鏈嶄細璇?(0.00s)
+    --- PASS: TestAllianceComplaint/绌烘姇璇夎鎷?(0.00s)
+    --- PASS: TestAllianceComplaint/2000瀛楅€氳繃銆?001瀛楁嫆缁?(0.00s)
+    --- PASS: TestAllianceComplaint/鍥剧墖绫诲瀷鏍￠獙 (0.00s)
+    --- PASS: TestAllianceComplaint/涓や釜鐢ㄦ埛浼氳瘽浜掔浉闅旂 (0.12s)
+=== RUN   TestAlliancePrivateGift
+=== RUN   TestAlliancePrivateGift/鎴愬姛鎶ュ崟锛氭墸鏈噾+1%鎵嬬画璐广€佸洖娴佹睜銆佹敹娆句汉婵€娲?2026-12-03T22:34:36.758+0800	INFO	handler/payment_handler.go:1115	=== 寮€濮嬪紓姝ュ鐞嗕笂绾у鍔遍噴鏀?===
+2026-12-03T22:34:36.764+0800	INFO	handler/payment_handler.go:1116	褰撳墠鐢ㄦ埛ID:2鐢ㄦ埛鍚?suite-user-1
+2026-12-03T22:34:36.764+0800	INFO	handler/payment_handler.go:1117	绯荤粺閰嶇疆 - 鐩存帹鍔犻€熸瘮渚?ZjPro:0锛堥棿鎺ㄥ鍔卞凡鍏抽棴锛夊師 jj_pro:0SanPro:0OtherPro:0
+2026-12-03T22:34:36.764+0800	INFO	handler/payment_handler.go:1118	鎶曞叆绠楀姏:1000
+2026-12-03T22:34:36.764+0800	INFO	handler/payment_handler.go:1122	涓婄骇ID鏁扮粍:[0]
+2026-12-03T22:34:36.764+0800	INFO	handler/payment_handler.go:1125	=== 澶勭悊绗?浠ｄ笂绾?===
+2026-12-03T22:34:36.764+0800	INFO	handler/payment_handler.go:1126	褰撳墠澶勭悊鐨勪笂绾D:0
+2026-12-03T22:34:36.764+0800	INFO	handler/payment_handler.go:1128	璺宠繃鏃犳晥涓婄骇ID:0
+2026-12-03T22:34:36.764+0800	INFO	handler/payment_handler.go:1166	=== 鑷畾涔夊椁愪笂绾у鍔遍噴鏀惧鐞嗗畬鎴?===
+2026-12-03T22:34:36.764+0800	INFO	handler/payment_handler.go:1656	=== 銆愰噺纰般€慸istributeTeamRewardByWeakArea 寮€濮?===
+2026-12-03T22:34:36.765+0800	INFO	handler/payment_handler.go:1657	銆愰噺纰般€戝厖鍊肩敤鎴稩D:2涓氱哗:1000濂栧姳姣斾緥:0娴嬬畻閫昏緫灞傛繁(涓讳綋寮卞尯):4寮卞尯绗?閫昏緫灞傚搴﹂槇鍊?>):8
+2026-12-03T22:34:36.765+0800	ERROR	handler/payment_handler.go:1170	娲惧彂鍥㈤槦濂栧姳澶辫触:sql: database is closed
+2026-12-03T22:34:36.765+0800	INFO	handler/payment_handler.go:1172	=== 鑷畾涔夊椁愬紓姝ュ鍔卞鐞嗗畬鎴?userID=2 ===
+=== RUN   TestAlliancePrivateGift/浣欓鎭板ソ绛変簬鍚堣鍙垚鍔?2026-12-03T22:34:36.877+0800	INFO	handler/payment_handler.go:1115	=== 寮€濮嬪紓姝ュ鐞嗕笂绾у鍔遍噴鏀?===
+2026-12-03T22:34:36.877+0800	INFO	handler/payment_handler.go:1116	褰撳墠鐢ㄦ埛ID:2鐢ㄦ埛鍚?suite-user-1
+2026-12-03T22:34:36.877+0800	INFO	handler/payment_handler.go:1117	绯荤粺閰嶇疆 - 鐩存帹鍔犻€熸瘮渚?ZjPro:0锛堥棿鎺ㄥ鍔卞凡鍏抽棴锛夊師 jj_pro:0SanPro:0OtherPro:0
+2026-12-03T22:34:36.878+0800	INFO	handler/payment_handler.go:1118	鎶曞叆绠楀姏:1000
+2026-12-03T22:34:36.878+0800	INFO	handler/payment_handler.go:1122	涓婄骇ID鏁扮粍:[0]
+2026-12-03T22:34:36.878+0800	INFO	handler/payment_handler.go:1125	=== 澶勭悊绗?浠ｄ笂绾?===
+2026-12-03T22:34:36.878+0800	INFO	handler/payment_handler.go:1126	褰撳墠澶勭悊鐨勪笂绾D:0
+2026-12-03T22:34:36.878+0800	INFO	handler/payment_handler.go:1128	璺宠繃鏃犳晥涓婄骇ID:0
+2026-12-03T22:34:36.878+0800	INFO	handler/payment_handler.go:1166	=== 鑷畾涔夊椁愪笂绾у鍔遍噴鏀惧鐞嗗畬鎴?===
+2026-12-03T22:34:36.878+0800	INFO	handler/payment_handler.go:1656	=== 銆愰噺纰般€慸istributeTeamRewardByWeakArea 寮€濮?===
+2026-12-03T22:34:36.878+0800	INFO	handler/payment_handler.go:1657	銆愰噺纰般€戝厖鍊肩敤鎴稩D:2涓氱哗:1000濂栧姳姣斾緥:0娴嬬畻閫昏緫灞傛繁(涓讳綋寮卞尯):4寮卞尯绗?閫昏緫灞傚搴﹂槇鍊?>):8
+2026-12-03T22:34:36.878+0800	ERROR	handler/payment_handler.go:1170	娲惧彂鍥㈤槦濂栧姳澶辫触:sql: database is closed
+2026-12-03T22:34:36.878+0800	INFO	handler/payment_handler.go:1172	=== 鑷畾涔夊椁愬紓姝ュ鍔卞鐞嗗畬鎴?userID=2 ===
+=== RUN   TestAlliancePrivateGift/浣欓宸甠0.000001_琚嫆
+=== RUN   TestAlliancePrivateGift/灏忔暟绠楀姏鐨勬墜缁垂鎸塤6_浣嶅彇鏁?2026-12-03T22:34:37.114+0800	INFO	handler/payment_handler.go:1115	=== 寮€濮嬪紓姝ュ鐞嗕笂绾у鍔遍噴鏀?===
+2026-12-03T22:34:37.114+0800	INFO	handler/payment_handler.go:1116	褰撳墠鐢ㄦ埛ID:2鐢ㄦ埛鍚?suite-user-1
+2026-12-03T22:34:37.114+0800	INFO	handler/payment_handler.go:1117	绯荤粺閰嶇疆 - 鐩存帹鍔犻€熸瘮渚?ZjPro:0锛堥棿鎺ㄥ鍔卞凡鍏抽棴锛夊師 jj_pro:0SanPro:0OtherPro:0
+2026-12-03T22:34:37.114+0800	INFO	handler/payment_handler.go:1118	鎶曞叆绠楀姏:1000.5
+2026-12-03T22:34:37.114+0800	INFO	handler/payment_handler.go:1122	涓婄骇ID鏁扮粍:[0]
+2026-12-03T22:34:37.114+0800	INFO	handler/payment_handler.go:1125	=== 澶勭悊绗?浠ｄ笂绾?===
+2026-12-03T22:34:37.115+0800	INFO	handler/payment_handler.go:1126	褰撳墠澶勭悊鐨勪笂绾D:0
+2026-12-03T22:34:37.115+0800	INFO	handler/payment_handler.go:1128	璺宠繃鏃犳晥涓婄骇ID:0
+2026-12-03T22:34:37.115+0800	INFO	handler/payment_handler.go:1166	=== 鑷畾涔夊椁愪笂绾у鍔遍噴鏀惧鐞嗗畬鎴?===
+2026-12-03T22:34:37.115+0800	INFO	handler/payment_handler.go:1656	=== 銆愰噺纰般€慸istributeTeamRewardByWeakArea 寮€濮?===
+2026-12-03T22:34:37.115+0800	INFO	handler/payment_handler.go:1657	銆愰噺纰般€戝厖鍊肩敤鎴稩D:2涓氱哗:1000.5濂栧姳姣斾緥:0娴嬬畻閫昏緫灞傛繁(涓讳綋寮卞尯):4寮卞尯绗?閫昏緫灞傚搴﹂槇鍊?>):8
+2026-12-03T22:34:37.117+0800	ERROR	handler/payment_handler.go:1170	娲惧彂鍥㈤槦濂栧姳澶辫触:sql: database is closed
+2026-12-03T22:34:37.117+0800	INFO	handler/payment_handler.go:1172	=== 鑷畾涔夊椁愬紓姝ュ鍔卞鐞嗗畬鎴?userID=2 ===
+=== RUN   TestAlliancePrivateGift/瀵嗙爜閿欒
+=== RUN   TestAlliancePrivateGift/瀵嗙爜涓虹┖
+=== RUN   TestAlliancePrivateGift/璧犻€佺爜涓嶅瓨鍦?=== RUN   TestAlliancePrivateGift/璧犻€佺爜涓虹┖鐧?=== RUN   TestAlliancePrivateGift/绠楀姏涓?
+=== RUN   TestAlliancePrivateGift/绠楀姏涓鸿礋
+=== RUN   TestAlliancePrivateGift/浣庝簬鏈€浣庢姇鍏?=== RUN   TestAlliancePrivateGift/璧犻€佺粰鑷繁
+=== RUN   TestAlliancePrivateGift/璧犻€佹柟鏃犱换浣曡鍗?=== RUN   TestAlliancePrivateGift/绯荤粺鍏抽棴婵€娲?=== RUN   TestAlliancePrivateGift/澶嶆姇杈惧埌妗ｄ綅涓婇檺琚嫆
+=== RUN   TestAlliancePrivateGift/宸叉縺娲绘敹娆句汉鎶ュ崟璁″叆澶嶆姇娆℃暟
+2026-12-03T22:34:38.499+0800	INFO	handler/payment_handler.go:1115	=== 寮€濮嬪紓姝ュ鐞嗕笂绾у鍔遍噴鏀?===
+2026-12-03T22:34:38.499+0800	INFO	handler/payment_handler.go:1116	褰撳墠鐢ㄦ埛ID:2鐢ㄦ埛鍚?suite-user-1
+2026-12-03T22:34:38.499+0800	INFO	handler/payment_handler.go:1117	绯荤粺閰嶇疆 - 鐩存帹鍔犻€熸瘮渚?ZjPro:0锛堥棿鎺ㄥ鍔卞凡鍏抽棴锛夊師 jj_pro:0SanPro:0OtherPro:0
+2026-12-03T22:34:38.499+0800	INFO	handler/payment_handler.go:1118	鎶曞叆绠楀姏:1000
+2026-12-03T22:34:38.499+0800	INFO	handler/payment_handler.go:1122	涓婄骇ID鏁扮粍:[0]
+2026-12-03T22:34:38.500+0800	INFO	handler/payment_handler.go:1125	=== 澶勭悊绗?浠ｄ笂绾?===
+2026-12-03T22:34:38.500+0800	INFO	handler/payment_handler.go:1126	褰撳墠澶勭悊鐨勪笂绾D:0
+2026-12-03T22:34:38.500+0800	INFO	handler/payment_handler.go:1128	璺宠繃鏃犳晥涓婄骇ID:0
+2026-12-03T22:34:38.500+0800	INFO	handler/payment_handler.go:1166	=== 鑷畾涔夊椁愪笂绾у鍔遍噴鏀惧鐞嗗畬鎴?===
+2026-12-03T22:34:38.500+0800	INFO	handler/payment_handler.go:1656	=== 銆愰噺纰般€慸istributeTeamRewardByWeakArea 寮€濮?===
+2026-12-03T22:34:38.500+0800	INFO	handler/payment_handler.go:1657	銆愰噺纰般€戝厖鍊肩敤鎴稩D:2涓氱哗:1000濂栧姳姣斾緥:0娴嬬畻閫昏緫灞傛繁(涓讳綋寮卞尯):4寮卞尯绗?閫昏緫灞傚搴﹂槇鍊?>):8
+2026-12-03T22:34:38.500+0800	ERROR	handler/payment_handler.go:1170	娲惧彂鍥㈤槦濂栧姳澶辫触:sql: database is closed
+2026-12-03T22:34:38.501+0800	INFO	handler/payment_handler.go:1172	=== 鑷畾涔夊椁愬紓姝ュ鍔卞鐞嗗畬鎴?userID=2 ===
+=== RUN   TestAlliancePrivateGift/鎶ュ崟娴佹按鍙璧犻€佹柟鍙
+2026-12-03T22:34:38.626+0800	INFO	handler/payment_handler.go:1115	=== 寮€濮嬪紓姝ュ鐞嗕笂绾у鍔遍噴鏀?===
+2026-12-03T22:34:38.626+0800	INFO	handler/payment_handler.go:1116	褰撳墠鐢ㄦ埛ID:2鐢ㄦ埛鍚?suite-user-1
+2026-12-03T22:34:38.626+0800	INFO	handler/payment_handler.go:1117	绯荤粺閰嶇疆 - 鐩存帹鍔犻€熸瘮渚?ZjPro:0锛堥棿鎺ㄥ鍔卞凡鍏抽棴锛夊師 jj_pro:0SanPro:0OtherPro:0
+2026-12-03T22:34:38.626+0800	INFO	handler/payment_handler.go:1118	鎶曞叆绠楀姏:1000
+2026-12-03T22:34:38.626+0800	INFO	handler/payment_handler.go:1122	涓婄骇ID鏁扮粍:[0]
+2026-12-03T22:34:38.626+0800	INFO	handler/payment_handler.go:1125	=== 澶勭悊绗?浠ｄ笂绾?===
+2026-12-03T22:34:38.626+0800	INFO	handler/payment_handler.go:1126	褰撳墠澶勭悊鐨勪笂绾D:0
+2026-12-03T22:34:38.626+0800	INFO	handler/payment_handler.go:1128	璺宠繃鏃犳晥涓婄骇ID:0
+2026-12-03T22:34:38.626+0800	INFO	handler/payment_handler.go:1166	=== 鑷畾涔夊椁愪笂绾у鍔遍噴鏀惧鐞嗗畬鎴?===
+2026-12-03T22:34:38.627+0800	INFO	handler/payment_handler.go:1656	=== 銆愰噺纰般€慸istributeTeamRewardByWeakArea 寮€濮?===
+2026-12-03T22:34:38.627+0800	INFO	handler/payment_handler.go:1657	銆愰噺纰般€戝厖鍊肩敤鎴稩D:2涓氱哗:1000濂栧姳姣斾緥:0娴嬬畻閫昏緫灞傛繁(涓讳綋寮卞尯):4寮卞尯绗?閫昏緫灞傚搴﹂槇鍊?>):8
+2026-12-03T22:34:38.627+0800	ERROR	handler/payment_handler.go:1170	娲惧彂鍥㈤槦濂栧姳澶辫触:sql: database is closed
+2026-12-03T22:34:38.628+0800	INFO	handler/payment_handler.go:1172	=== 鑷畾涔夊椁愬紓姝ュ鍔卞鐞嗗畬鎴?userID=2 ===
+--- PASS: TestAlliancePrivateGift (2.00s)
+    --- PASS: TestAlliancePrivateGift/鎴愬姛鎶ュ崟锛氭墸鏈噾+1%鎵嬬画璐广€佸洖娴佹睜銆佹敹娆句汉婵€娲?(0.13s)
+    --- PASS: TestAlliancePrivateGift/浣欓鎭板ソ绛変簬鍚堣鍙垚鍔?(0.12s)
+    --- PASS: TestAlliancePrivateGift/浣欓宸甠0.000001_琚嫆 (0.11s)
+    --- PASS: TestAlliancePrivateGift/灏忔暟绠楀姏鐨勬墜缁垂鎸塤6_浣嶅彇鏁?(0.13s)
+    --- PASS: TestAlliancePrivateGift/瀵嗙爜閿欒 (0.13s)
+    --- PASS: TestAlliancePrivateGift/瀵嗙爜涓虹┖ (0.11s)
+    --- PASS: TestAlliancePrivateGift/璧犻€佺爜涓嶅瓨鍦?(0.11s)
+    --- PASS: TestAlliancePrivateGift/璧犻€佺爜涓虹┖鐧?(0.11s)
+    --- PASS: TestAlliancePrivateGift/绠楀姏涓? (0.10s)
+    --- PASS: TestAlliancePrivateGift/绠楀姏涓鸿礋 (0.11s)
+    --- PASS: TestAlliancePrivateGift/浣庝簬鏈€浣庢姇鍏?(0.11s)
+    --- PASS: TestAlliancePrivateGift/璧犻€佺粰鑷繁 (0.13s)
+    --- PASS: TestAlliancePrivateGift/璧犻€佹柟鏃犱换浣曡鍗?(0.11s)
+    --- PASS: TestAlliancePrivateGift/绯荤粺鍏抽棴婵€娲?(0.13s)
+    --- PASS: TestAlliancePrivateGift/澶嶆姇杈惧埌妗ｄ綅涓婇檺琚嫆 (0.12s)
+    --- PASS: TestAlliancePrivateGift/宸叉縺娲绘敹娆句汉鎶ュ崟璁″叆澶嶆姇娆℃暟 (0.12s)
+    --- PASS: TestAlliancePrivateGift/鎶ュ崟娴佹按鍙璧犻€佹柟鍙 (0.13s)
+FAIL
+FAIL	chatplus/handler	127.676s
+FAIL

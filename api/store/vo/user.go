@@ -31,4 +31,7 @@ type User struct {
 	SiFid       int      //四代上级
 	FidsJson    string   `gorm:"column:fids_json"` // 5-10代合伙人ids
 	Code        string   `json:"code"`             //邀请码
+	CreditMax       float64 `json:"credit_max"`
+	CreditAvailable float64 `json:"credit_available"`
+	CreditDebt      float64 `json:"credit_debt"`
 }

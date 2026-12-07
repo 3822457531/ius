@@ -103,7 +103,7 @@ func main() {
 		fx.Provide(store.NewLevelDB),
 
 		fx.Invoke(func(db *gorm.DB) {
-			_ = db.AutoMigrate(&model.TeachingRecord{}, &model.AppPowerRefundLog{}, &model.CsSession{}, &model.CsMessage{})
+			_ = db.AutoMigrate(&model.TeachingRecord{}, &model.AppPowerRefundLog{}, &model.CsSession{}, &model.CsMessage{}, &model.AllianceListing{}, &model.AllianceDeal{})
 			// 客服身份字段：缺列时自动补齐，避免 Profile 读库失败导致 H5 无法分流
 			if !db.Migrator().HasColumn(&model.User{}, "is_cs") {
 				_ = db.Migrator().AddColumn(&model.User{}, "IsCs")
@@ -185,6 +185,7 @@ func main() {
 		fx.Provide(handler.NewQ2LogHandler),
 		fx.Provide(handler.NewCoinLogHandler),
 		fx.Provide(handler.NewCsHandler),
+		fx.Provide(handler.NewAllianceHandler),
 
 		fx.Provide(admin.NewConfigHandler),
 		fx.Provide(admin.NewAdminHandler),
@@ -217,13 +218,17 @@ func main() {
 		fx.Provide(service.NewUserService),
 		fx.Provide(service.NewCreditService),
 
-		// 授信保底回填：新规则上线把历史小额单剔除后，一批老用户的 credit_max 被打成 0。
-		// 启动后后台补一次 Floor 并恢复额度（幂等；无候选时只跑一条查询），
-		// 避免用户必须再下一单才看到额度回来。
+		// 授信 v2：启动时硬清历史额度字段与授信流水（幂等；已全 0 则跳过），
+		// 之后按「当前待释放」规则在入单/读档/订单结束时重算 Max。
 		fx.Invoke(func(svc *service.CreditService) {
 			go func() {
-				if _, err := svc.BackfillCreditMaxFloor(nil); err != nil {
-					log.Printf("授信保底回填失败: %v", err)
+				wiped, users, logs, err := svc.WipeCreditHistoryOnce()
+				if err != nil {
+					log.Printf("授信历史清零失败: %v", err)
+					return
+				}
+				if wiped {
+					log.Printf("授信历史已清零 users=%d logs=%d", users, logs)
 				}
 			}()
 		}),
@@ -661,6 +666,20 @@ func main() {
 		}),
 
 		fx.Provide(handler.NewInviteHandler),
+		fx.Invoke(func(s *core.AppServer, h *handler.AllianceHandler) {
+			group := s.Engine.Group("/api/alliance/")
+			group.GET("me", h.Me)
+			group.GET("listings", h.Listings)
+			group.POST("listings", h.CreateListing)
+			group.POST("listings/offline", h.OfflineListing) //下架
+			group.POST("listings/online", h.OnlineListing)   //重新上架
+			group.POST("exchange", h.Exchange)
+			group.GET("private-deals", h.PrivateDeals)
+			group.POST("private-deals", h.StartPrivateDeal)
+			group.POST("private-deals/seller-ack", h.SellerAck)
+			group.POST("private-deals/:id/confirm", h.ConfirmPrivateDeal)
+			group.POST("private-deals/:id/cancel", h.CancelPrivateDeal)
+		}),
 		fx.Invoke(func(s *core.AppServer, h *handler.InviteHandler) {
 			group := s.Engine.Group("/api/invite/")
 			group.GET("code", h.Code)
@@ -749,6 +768,21 @@ func main() {
 		fx.Invoke(func(s *core.AppServer, h *admin.PowerLogHandler) {
 			group := s.Engine.Group("/api/admin/powerLog/")
 			group.POST("list", h.List)
+		}),
+
+		fx.Provide(admin.NewAllianceHandler),
+		fx.Invoke(func(s *core.AppServer, h *admin.AllianceHandler) {
+			group := s.Engine.Group("/api/admin/alliance/")
+			//联盟商品（含已下架）
+			group.POST("listings", h.Listings)
+			//强制下架 / 恢复上架
+			group.POST("listing/setStatus", h.SetListingStatus)
+			//托管订单
+			group.POST("deals", h.Deals)
+			group.POST("deal/cancel", h.CancelDeal)
+			//档位配额（读取 / 保存），默认值即出厂规则
+			group.POST("tiers", h.Tiers)
+			group.POST("tiers/save", h.SaveTiers)
 		}),
 
 		fx.Invoke(func(s *core.AppServer, h *admin.Q2LogHandler) {

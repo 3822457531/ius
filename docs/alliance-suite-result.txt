@@ -1,0 +1,311 @@
+=== RUN   TestAllianceListingLimits
+--- PASS: TestAllianceListingLimits (0.00s)
+=== RUN   TestAllianceEscrowHTTP
+    alliance_http_test.go:42: set ALLIANCE_API to a running isolated test API with its test database
+--- SKIP: TestAllianceEscrowHTTP (0.00s)
+=== RUN   TestAllianceInMemoryEscrow
+=== RUN   TestAllianceInMemoryEscrow/exchange
+=== RUN   TestAllianceInMemoryEscrow/profit
+--- PASS: TestAllianceInMemoryEscrow (0.03s)
+    --- PASS: TestAllianceInMemoryEscrow/exchange (0.02s)
+    --- PASS: TestAllianceInMemoryEscrow/profit (0.01s)
+=== RUN   TestAllianceInMemoryInvalidPayments
+=== RUN   TestAllianceInMemoryInvalidPayments/self
+=== RUN   TestAllianceInMemoryInvalidPayments/zone_mismatch
+=== RUN   TestAllianceInMemoryInvalidPayments/missing_listing
+--- PASS: TestAllianceInMemoryInvalidPayments (0.01s)
+    --- PASS: TestAllianceInMemoryInvalidPayments/self (0.00s)
+    --- PASS: TestAllianceInMemoryInvalidPayments/zone_mismatch (0.00s)
+    --- PASS: TestAllianceInMemoryInvalidPayments/missing_listing (0.00s)
+=== RUN   TestAllianceInMemorySettlementRollback
+--- PASS: TestAllianceInMemorySettlementRollback (0.01s)
+=== RUN   TestAllianceInMemoryListingPermissions
+--- PASS: TestAllianceInMemoryListingPermissions (0.02s)
+=== RUN   TestAllianceInMemoryChat
+--- PASS: TestAllianceInMemoryChat (0.05s)
+=== RUN   TestAllianceRouteInventory
+    alliance_suite_test.go:332: 联盟路由共 8 条：没有下架/删除接口，Status 只能由后台改库
+--- PASS: TestAllianceRouteInventory (0.11s)
+=== RUN   TestAllianceDelistedListingIsInvisible
+--- PASS: TestAllianceDelistedListingIsInvisible (0.11s)
+=== RUN   TestAllianceListingCreateAndQuota
+=== RUN   TestAllianceListingCreateAndQuota/私域无外链可上架
+=== RUN   TestAllianceListingCreateAndQuota/1星会员无公域额度但可上私域
+=== RUN   TestAllianceListingCreateAndQuota/普通会员无任何上架权限
+=== RUN   TestAllianceListingCreateAndQuota/公域额度按分区独立计数
+--- PASS: TestAllianceListingCreateAndQuota (0.44s)
+    --- PASS: TestAllianceListingCreateAndQuota/私域无外链可上架 (0.11s)
+    --- PASS: TestAllianceListingCreateAndQuota/1星会员无公域额度但可上私域 (0.11s)
+    --- PASS: TestAllianceListingCreateAndQuota/普通会员无任何上架权限 (0.11s)
+    --- PASS: TestAllianceListingCreateAndQuota/公域额度按分区独立计数 (0.11s)
+=== RUN   TestAllianceListingQuotaBoundaries
+=== RUN   TestAllianceListingQuotaBoundaries/9999
+=== RUN   TestAllianceListingQuotaBoundaries/10000_边界
+=== RUN   TestAllianceListingQuotaBoundaries/49999
+=== RUN   TestAllianceListingQuotaBoundaries/50000_边界
+=== RUN   TestAllianceListingQuotaBoundaries/99999
+=== RUN   TestAllianceListingQuotaBoundaries/100000_边界
+--- PASS: TestAllianceListingQuotaBoundaries (0.00s)
+    --- PASS: TestAllianceListingQuotaBoundaries/9999 (0.00s)
+    --- PASS: TestAllianceListingQuotaBoundaries/10000_边界 (0.00s)
+    --- PASS: TestAllianceListingQuotaBoundaries/49999 (0.00s)
+    --- PASS: TestAllianceListingQuotaBoundaries/50000_边界 (0.00s)
+    --- PASS: TestAllianceListingQuotaBoundaries/99999 (0.00s)
+    --- PASS: TestAllianceListingQuotaBoundaries/100000_边界 (0.00s)
+=== RUN   TestAllianceListingValidationMatrix
+=== RUN   TestAllianceListingValidationMatrix/空名称
+=== RUN   TestAllianceListingValidationMatrix/纯空格名称
+=== RUN   TestAllianceListingValidationMatrix/128字名称
+=== RUN   TestAllianceListingValidationMatrix/129字名称
+=== RUN   TestAllianceListingValidationMatrix/中文128字
+=== RUN   TestAllianceListingValidationMatrix/中文129字
+=== RUN   TestAllianceListingValidationMatrix/非法协议
+=== RUN   TestAllianceListingValidationMatrix/无协议
+=== RUN   TestAllianceListingValidationMatrix/空链接
+=== RUN   TestAllianceListingValidationMatrix/ftp协议
+=== RUN   TestAllianceListingValidationMatrix/支付算力为0
+=== RUN   TestAllianceListingValidationMatrix/支付算力为负
+=== RUN   TestAllianceListingValidationMatrix/数量为0
+=== RUN   TestAllianceListingValidationMatrix/金额超上限
+=== RUN   TestAllianceListingValidationMatrix/负数价格
+=== RUN   TestAllianceListingValidationMatrix/非法分区
+=== RUN   TestAllianceListingValidationMatrix/让利区不填让利额则落库为0
+=== RUN   TestAllianceListingValidationMatrix/兑换区传让利额会被清零
+=== RUN   TestAllianceListingValidationMatrix/私域忽略链接校验但保留价格
+=== RUN   TestAllianceListingValidationMatrix/缺陷-私域payPower为0被gorm默认值改写
+    alliance_suite_test.go:509: 已知缺陷：请求 payPower=0，实际落库 10000（gorm default:10000 覆盖零值）
+--- PASS: TestAllianceListingValidationMatrix (2.17s)
+    --- PASS: TestAllianceListingValidationMatrix/空名称 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/纯空格名称 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/128字名称 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/129字名称 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/中文128字 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/中文129字 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/非法协议 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/无协议 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/空链接 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/ftp协议 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/支付算力为0 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/支付算力为负 (0.09s)
+    --- PASS: TestAllianceListingValidationMatrix/数量为0 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/金额超上限 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/负数价格 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/非法分区 (0.12s)
+    --- PASS: TestAllianceListingValidationMatrix/让利区不填让利额则落库为0 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/兑换区传让利额会被清零 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/私域忽略链接校验但保留价格 (0.11s)
+    --- PASS: TestAllianceListingValidationMatrix/缺陷-私域payPower为0被gorm默认值改写 (0.11s)
+=== RUN   TestAllianceListingEdit
+=== RUN   TestAllianceListingEdit/作者可改价并保留分区
+=== RUN   TestAllianceListingEdit/额度用满后仍可编辑
+=== RUN   TestAllianceListingEdit/他人不能改
+=== RUN   TestAllianceListingEdit/禁止跨分区搬移
+=== RUN   TestAllianceListingEdit/不存在的ID按新增处理而不是报错
+--- PASS: TestAllianceListingEdit (0.55s)
+    --- PASS: TestAllianceListingEdit/作者可改价并保留分区 (0.11s)
+    --- PASS: TestAllianceListingEdit/额度用满后仍可编辑 (0.11s)
+    --- PASS: TestAllianceListingEdit/他人不能改 (0.11s)
+    --- PASS: TestAllianceListingEdit/禁止跨分区搬移 (0.11s)
+    --- PASS: TestAllianceListingEdit/不存在的ID按新增处理而不是报错 (0.11s)
+=== RUN   TestAllianceListingVisibility
+=== RUN   TestAllianceListingVisibility/他人看不到私域
+=== RUN   TestAllianceListingVisibility/作者自己能看私域
+=== RUN   TestAllianceListingVisibility/公域商品可见
+=== RUN   TestAllianceListingVisibility/私域商品不能走托管兑换
+--- PASS: TestAllianceListingVisibility (0.11s)
+    --- PASS: TestAllianceListingVisibility/他人看不到私域 (0.00s)
+    --- PASS: TestAllianceListingVisibility/作者自己能看私域 (0.00s)
+    --- PASS: TestAllianceListingVisibility/公域商品可见 (0.00s)
+    --- PASS: TestAllianceListingVisibility/私域商品不能走托管兑换 (0.00s)
+=== RUN   TestAllianceExchangeEscrow
+=== RUN   TestAllianceExchangeEscrow/兑换区：付款、发单、收单、结算一次
+=== RUN   TestAllianceExchangeEscrow/让利区：收单生成两份待释放
+=== RUN   TestAllianceExchangeEscrow/待释放单不计入上架资格
+=== RUN   TestAllianceExchangeEscrow/待释放单会占用复投档位次数（当前实现）
+    alliance_suite_test.go:727: 发现：联盟让利待释放单（sales=2000）会计入复投档位次数，10 次后该档位报单会被拒
+=== RUN   TestAllianceExchangeEscrow/让利额为0时只生成商家侧
+--- PASS: TestAllianceExchangeEscrow (0.54s)
+    --- PASS: TestAllianceExchangeEscrow/兑换区：付款、发单、收单、结算一次 (0.11s)
+    --- PASS: TestAllianceExchangeEscrow/让利区：收单生成两份待释放 (0.11s)
+    --- PASS: TestAllianceExchangeEscrow/待释放单不计入上架资格 (0.11s)
+    --- PASS: TestAllianceExchangeEscrow/待释放单会占用复投档位次数（当前实现） (0.11s)
+    --- PASS: TestAllianceExchangeEscrow/让利额为0时只生成商家侧 (0.11s)
+=== RUN   TestAllianceExchangeRejections
+=== RUN   TestAllianceExchangeRejections/自买自卖
+=== RUN   TestAllianceExchangeRejections/分区伪造
+=== RUN   TestAllianceExchangeRejections/商品不存在
+=== RUN   TestAllianceExchangeRejections/商品ID为空
+=== RUN   TestAllianceExchangeRejections/未登录
+=== RUN   TestAllianceExchangeRejections/余额不足不建单
+=== RUN   TestAllianceExchangeRejections/余额恰好等于总额可成交
+=== RUN   TestAllianceExchangeRejections/零余额被拒
+=== RUN   TestAllianceExchangeRejections/支付算力为0的商品不可兑换
+--- PASS: TestAllianceExchangeRejections (0.55s)
+    --- PASS: TestAllianceExchangeRejections/自买自卖 (0.00s)
+    --- PASS: TestAllianceExchangeRejections/分区伪造 (0.00s)
+    --- PASS: TestAllianceExchangeRejections/商品不存在 (0.00s)
+    --- PASS: TestAllianceExchangeRejections/商品ID为空 (0.00s)
+    --- PASS: TestAllianceExchangeRejections/未登录 (0.00s)
+    --- PASS: TestAllianceExchangeRejections/余额不足不建单 (0.10s)
+    --- PASS: TestAllianceExchangeRejections/余额恰好等于总额可成交 (0.11s)
+    --- PASS: TestAllianceExchangeRejections/零余额被拒 (0.11s)
+    --- PASS: TestAllianceExchangeRejections/支付算力为0的商品不可兑换 (0.11s)
+=== RUN   TestAllianceExchangeSnapshot
+--- PASS: TestAllianceExchangeSnapshot (0.12s)
+=== RUN   TestAllianceDealStateMachine
+=== RUN   TestAllianceDealStateMachine/商家重复发单被拒
+=== RUN   TestAllianceDealStateMachine/订单不存在
+=== RUN   TestAllianceDealStateMachine/私域订单不能走联盟确认
+=== RUN   TestAllianceDealStateMachine/seller-ack_已废弃且不改变状态
+=== RUN   TestAllianceDealStateMachine/结算失败整体回滚
+--- PASS: TestAllianceDealStateMachine (0.53s)
+    --- PASS: TestAllianceDealStateMachine/商家重复发单被拒 (0.11s)
+    --- PASS: TestAllianceDealStateMachine/订单不存在 (0.09s)
+    --- PASS: TestAllianceDealStateMachine/私域订单不能走联盟确认 (0.11s)
+    --- PASS: TestAllianceDealStateMachine/seller-ack_已废弃且不改变状态 (0.11s)
+    --- PASS: TestAllianceDealStateMachine/结算失败整体回滚 (0.11s)
+=== RUN   TestAllianceDealList
+--- PASS: TestAllianceDealList (0.11s)
+=== RUN   TestAllianceChatMessaging
+=== RUN   TestAllianceChatMessaging/买家发起、商家回复、双方都能读
+=== RUN   TestAllianceChatMessaging/2000字通过、2001字拒绝、空白拒绝
+=== RUN   TestAllianceChatMessaging/第三人可以联系商家，但读不到他人对话
+=== RUN   TestAllianceChatMessaging/非所有者也不能向非所有者的对方发消息
+=== RUN   TestAllianceChatMessaging/私域商品不能私聊
+=== RUN   TestAllianceChatMessaging/不能和自己聊
+=== RUN   TestAllianceChatMessaging/peerId_为0或不存在
+=== RUN   TestAllianceChatMessaging/不存在的商品
+=== RUN   TestAllianceChatMessaging/未登录
+--- PASS: TestAllianceChatMessaging (0.11s)
+    --- PASS: TestAllianceChatMessaging/买家发起、商家回复、双方都能读 (0.00s)
+    --- PASS: TestAllianceChatMessaging/2000字通过、2001字拒绝、空白拒绝 (0.00s)
+    --- PASS: TestAllianceChatMessaging/第三人可以联系商家，但读不到他人对话 (0.00s)
+    --- PASS: TestAllianceChatMessaging/非所有者也不能向非所有者的对方发消息 (0.00s)
+    --- PASS: TestAllianceChatMessaging/私域商品不能私聊 (0.00s)
+    --- PASS: TestAllianceChatMessaging/不能和自己聊 (0.00s)
+    --- PASS: TestAllianceChatMessaging/peerId_为0或不存在 (0.00s)
+    --- PASS: TestAllianceChatMessaging/不存在的商品 (0.00s)
+    --- PASS: TestAllianceChatMessaging/未登录 (0.00s)
+=== RUN   TestAllianceChatConversationsAndLimit
+=== RUN   TestAllianceChatConversationsAndLimit/会话列表按商品+联系人去重
+=== RUN   TestAllianceChatConversationsAndLimit/只取最近200条且时间升序
+=== RUN   TestAllianceChatConversationsAndLimit/空会话返回空数组而不是null
+--- PASS: TestAllianceChatConversationsAndLimit (0.37s)
+    --- PASS: TestAllianceChatConversationsAndLimit/会话列表按商品+联系人去重 (0.11s)
+    --- PASS: TestAllianceChatConversationsAndLimit/只取最近200条且时间升序 (0.16s)
+    --- PASS: TestAllianceChatConversationsAndLimit/空会话返回空数组而不是null (0.11s)
+=== RUN   TestAllianceComplaint
+=== RUN   TestAllianceComplaint/带订单号的投诉落到客服会话
+=== RUN   TestAllianceComplaint/空投诉被拒
+=== RUN   TestAllianceComplaint/2000字通过、2001字拒绝
+=== RUN   TestAllianceComplaint/图片类型校验
+=== RUN   TestAllianceComplaint/两个用户会话互相隔离
+--- PASS: TestAllianceComplaint (0.23s)
+    --- PASS: TestAllianceComplaint/带订单号的投诉落到客服会话 (0.00s)
+    --- PASS: TestAllianceComplaint/空投诉被拒 (0.00s)
+    --- PASS: TestAllianceComplaint/2000字通过、2001字拒绝 (0.00s)
+    --- PASS: TestAllianceComplaint/图片类型校验 (0.00s)
+    --- PASS: TestAllianceComplaint/两个用户会话互相隔离 (0.11s)
+=== RUN   TestAlliancePrivateGift
+=== RUN   TestAlliancePrivateGift/成功报单：扣本金+1%手续费、回流池、收款人激活
+2026-12-02T12:27:39.586+0800	INFO	handler/payment_handler.go:1115	=== 开始异步处理上级奖励释放 ===
+2026-12-02T12:27:39.587+0800	INFO	handler/payment_handler.go:1116	当前用户ID:2用户名:suite-user-1
+2026-12-02T12:27:39.587+0800	INFO	handler/payment_handler.go:1117	系统配置 - 直推加速比例 ZjPro:0（间推奖励已关闭）原 jj_pro:0SanPro:0OtherPro:0
+2026-12-02T12:27:39.587+0800	INFO	handler/payment_handler.go:1118	投入算力:1000
+2026-12-02T12:27:39.587+0800	INFO	handler/payment_handler.go:1122	上级ID数组:[0]
+2026-12-02T12:27:39.587+0800	INFO	handler/payment_handler.go:1125	=== 处理第1代上级 ===
+2026-12-02T12:27:39.587+0800	INFO	handler/payment_handler.go:1126	当前处理的上级ID:0
+2026-12-02T12:27:39.587+0800	INFO	handler/payment_handler.go:1128	跳过无效上级ID:0
+2026-12-02T12:27:39.587+0800	INFO	handler/payment_handler.go:1166	=== 自定义套餐上级奖励释放处理完成 ===
+2026-12-02T12:27:39.587+0800	INFO	handler/payment_handler.go:1656	=== 【量碰】distributeTeamRewardByWeakArea 开始 ===
+2026-12-02T12:27:39.587+0800	INFO	handler/payment_handler.go:1657	【量碰】充值用户ID:2业绩:1000奖励比例:0测算逻辑层深(主体弱区):4弱区第4逻辑层宽度阈值(>):8
+2026-12-02T12:27:39.588+0800	ERROR	handler/payment_handler.go:1170	派发团队奖励失败:SQL logic error: no such table: chatgpt_placement_nodes (1)
+2026-12-02T12:27:39.588+0800	INFO	handler/payment_handler.go:1172	=== 自定义套餐异步奖励处理完成 userID=2 ===
+=== RUN   TestAlliancePrivateGift/余额恰好等于合计可成功
+2026-12-02T12:27:39.694+0800	INFO	handler/payment_handler.go:1115	=== 开始异步处理上级奖励释放 ===
+2026-12-02T12:27:39.694+0800	INFO	handler/payment_handler.go:1116	当前用户ID:2用户名:suite-user-1
+2026-12-02T12:27:39.694+0800	INFO	handler/payment_handler.go:1117	系统配置 - 直推加速比例 ZjPro:0（间推奖励已关闭）原 jj_pro:0SanPro:0OtherPro:0
+2026-12-02T12:27:39.694+0800	INFO	handler/payment_handler.go:1118	投入算力:1000
+2026-12-02T12:27:39.695+0800	INFO	handler/payment_handler.go:1122	上级ID数组:[0]
+2026-12-02T12:27:39.695+0800	INFO	handler/payment_handler.go:1125	=== 处理第1代上级 ===
+2026-12-02T12:27:39.695+0800	INFO	handler/payment_handler.go:1126	当前处理的上级ID:0
+2026-12-02T12:27:39.695+0800	INFO	handler/payment_handler.go:1128	跳过无效上级ID:0
+2026-12-02T12:27:39.695+0800	INFO	handler/payment_handler.go:1166	=== 自定义套餐上级奖励释放处理完成 ===
+2026-12-02T12:27:39.695+0800	INFO	handler/payment_handler.go:1656	=== 【量碰】distributeTeamRewardByWeakArea 开始 ===
+2026-12-02T12:27:39.695+0800	INFO	handler/payment_handler.go:1657	【量碰】充值用户ID:2业绩:1000奖励比例:0测算逻辑层深(主体弱区):4弱区第4逻辑层宽度阈值(>):8
+2026-12-02T12:27:39.695+0800	ERROR	handler/payment_handler.go:1170	派发团队奖励失败:sql: database is closed
+2026-12-02T12:27:39.695+0800	INFO	handler/payment_handler.go:1172	=== 自定义套餐异步奖励处理完成 userID=2 ===
+=== RUN   TestAlliancePrivateGift/余额差_0.000001_被拒
+=== RUN   TestAlliancePrivateGift/小数算力的手续费按_6_位取整
+2026-12-02T12:27:39.910+0800	INFO	handler/payment_handler.go:1115	=== 开始异步处理上级奖励释放 ===
+2026-12-02T12:27:39.910+0800	INFO	handler/payment_handler.go:1116	当前用户ID:2用户名:suite-user-1
+2026-12-02T12:27:39.910+0800	INFO	handler/payment_handler.go:1117	系统配置 - 直推加速比例 ZjPro:0（间推奖励已关闭）原 jj_pro:0SanPro:0OtherPro:0
+2026-12-02T12:27:39.910+0800	INFO	handler/payment_handler.go:1118	投入算力:1000.5
+2026-12-02T12:27:39.910+0800	INFO	handler/payment_handler.go:1122	上级ID数组:[0]
+2026-12-02T12:27:39.910+0800	INFO	handler/payment_handler.go:1125	=== 处理第1代上级 ===
+2026-12-02T12:27:39.910+0800	INFO	handler/payment_handler.go:1126	当前处理的上级ID:0
+2026-12-02T12:27:39.910+0800	INFO	handler/payment_handler.go:1128	跳过无效上级ID:0
+2026-12-02T12:27:39.910+0800	INFO	handler/payment_handler.go:1166	=== 自定义套餐上级奖励释放处理完成 ===
+2026-12-02T12:27:39.910+0800	INFO	handler/payment_handler.go:1656	=== 【量碰】distributeTeamRewardByWeakArea 开始 ===
+2026-12-02T12:27:39.910+0800	INFO	handler/payment_handler.go:1657	【量碰】充值用户ID:2业绩:1000.5奖励比例:0测算逻辑层深(主体弱区):4弱区第4逻辑层宽度阈值(>):8
+2026-12-02T12:27:39.911+0800	ERROR	handler/payment_handler.go:1170	派发团队奖励失败:sql: database is closed
+2026-12-02T12:27:39.911+0800	INFO	handler/payment_handler.go:1172	=== 自定义套餐异步奖励处理完成 userID=2 ===
+=== RUN   TestAlliancePrivateGift/密码错误
+=== RUN   TestAlliancePrivateGift/密码为空
+=== RUN   TestAlliancePrivateGift/赠送码不存在
+=== RUN   TestAlliancePrivateGift/赠送码为空白
+=== RUN   TestAlliancePrivateGift/算力为0
+=== RUN   TestAlliancePrivateGift/算力为负
+=== RUN   TestAlliancePrivateGift/低于最低投入
+=== RUN   TestAlliancePrivateGift/赠送给自己
+=== RUN   TestAlliancePrivateGift/赠送方无任何订单
+=== RUN   TestAlliancePrivateGift/系统关闭激活
+=== RUN   TestAlliancePrivateGift/复投达到档位上限被拒
+=== RUN   TestAlliancePrivateGift/已激活收款人报单计入复投次数
+2026-12-02T12:27:41.214+0800	INFO	handler/payment_handler.go:1115	=== 开始异步处理上级奖励释放 ===
+2026-12-02T12:27:41.214+0800	INFO	handler/payment_handler.go:1116	当前用户ID:2用户名:suite-user-1
+2026-12-02T12:27:41.214+0800	INFO	handler/payment_handler.go:1117	系统配置 - 直推加速比例 ZjPro:0（间推奖励已关闭）原 jj_pro:0SanPro:0OtherPro:0
+2026-12-02T12:27:41.214+0800	INFO	handler/payment_handler.go:1118	投入算力:1000
+2026-12-02T12:27:41.214+0800	INFO	handler/payment_handler.go:1122	上级ID数组:[0]
+2026-12-02T12:27:41.215+0800	INFO	handler/payment_handler.go:1125	=== 处理第1代上级 ===
+2026-12-02T12:27:41.215+0800	INFO	handler/payment_handler.go:1126	当前处理的上级ID:0
+2026-12-02T12:27:41.215+0800	INFO	handler/payment_handler.go:1128	跳过无效上级ID:0
+2026-12-02T12:27:41.215+0800	INFO	handler/payment_handler.go:1166	=== 自定义套餐上级奖励释放处理完成 ===
+2026-12-02T12:27:41.215+0800	INFO	handler/payment_handler.go:1656	=== 【量碰】distributeTeamRewardByWeakArea 开始 ===
+2026-12-02T12:27:41.215+0800	INFO	handler/payment_handler.go:1657	【量碰】充值用户ID:2业绩:1000奖励比例:0测算逻辑层深(主体弱区):4弱区第4逻辑层宽度阈值(>):8
+2026-12-02T12:27:41.216+0800	ERROR	handler/payment_handler.go:1170	派发团队奖励失败:sql: database is closed
+2026-12-02T12:27:41.216+0800	INFO	handler/payment_handler.go:1172	=== 自定义套餐异步奖励处理完成 userID=2 ===
+=== RUN   TestAlliancePrivateGift/报单流水只对赠送方可见
+2026-12-02T12:27:41.335+0800	INFO	handler/payment_handler.go:1115	=== 开始异步处理上级奖励释放 ===
+2026-12-02T12:27:41.335+0800	INFO	handler/payment_handler.go:1116	当前用户ID:2用户名:suite-user-1
+2026-12-02T12:27:41.335+0800	INFO	handler/payment_handler.go:1117	系统配置 - 直推加速比例 ZjPro:0（间推奖励已关闭）原 jj_pro:0SanPro:0OtherPro:0
+2026-12-02T12:27:41.335+0800	INFO	handler/payment_handler.go:1118	投入算力:1000
+2026-12-02T12:27:41.335+0800	INFO	handler/payment_handler.go:1122	上级ID数组:[0]
+2026-12-02T12:27:41.335+0800	INFO	handler/payment_handler.go:1125	=== 处理第1代上级 ===
+2026-12-02T12:27:41.335+0800	INFO	handler/payment_handler.go:1126	当前处理的上级ID:0
+2026-12-02T12:27:41.335+0800	INFO	handler/payment_handler.go:1128	跳过无效上级ID:0
+2026-12-02T12:27:41.335+0800	INFO	handler/payment_handler.go:1166	=== 自定义套餐上级奖励释放处理完成 ===
+2026-12-02T12:27:41.335+0800	INFO	handler/payment_handler.go:1656	=== 【量碰】distributeTeamRewardByWeakArea 开始 ===
+2026-12-02T12:27:41.335+0800	INFO	handler/payment_handler.go:1657	【量碰】充值用户ID:2业绩:1000奖励比例:0测算逻辑层深(主体弱区):4弱区第4逻辑层宽度阈值(>):8
+2026-12-02T12:27:41.335+0800	ERROR	handler/payment_handler.go:1170	派发团队奖励失败:sql: database is closed
+2026-12-02T12:27:41.335+0800	INFO	handler/payment_handler.go:1172	=== 自定义套餐异步奖励处理完成 userID=2 ===
+--- PASS: TestAlliancePrivateGift (1.85s)
+    --- PASS: TestAlliancePrivateGift/成功报单：扣本金+1%手续费、回流池、收款人激活 (0.11s)
+    --- PASS: TestAlliancePrivateGift/余额恰好等于合计可成功 (0.11s)
+    --- PASS: TestAlliancePrivateGift/余额差_0.000001_被拒 (0.11s)
+    --- PASS: TestAlliancePrivateGift/小数算力的手续费按_6_位取整 (0.11s)
+    --- PASS: TestAlliancePrivateGift/密码错误 (0.11s)
+    --- PASS: TestAlliancePrivateGift/密码为空 (0.11s)
+    --- PASS: TestAlliancePrivateGift/赠送码不存在 (0.11s)
+    --- PASS: TestAlliancePrivateGift/赠送码为空白 (0.11s)
+    --- PASS: TestAlliancePrivateGift/算力为0 (0.11s)
+    --- PASS: TestAlliancePrivateGift/算力为负 (0.11s)
+    --- PASS: TestAlliancePrivateGift/低于最低投入 (0.11s)
+    --- PASS: TestAlliancePrivateGift/赠送给自己 (0.11s)
+    --- PASS: TestAlliancePrivateGift/赠送方无任何订单 (0.11s)
+    --- PASS: TestAlliancePrivateGift/系统关闭激活 (0.11s)
+    --- PASS: TestAlliancePrivateGift/复投达到档位上限被拒 (0.11s)
+    --- PASS: TestAlliancePrivateGift/已激活收款人报单计入复投次数 (0.11s)
+    --- PASS: TestAlliancePrivateGift/报单流水只对赠送方可见 (0.11s)
+PASS
+ok  	chatplus/handler	8.087s

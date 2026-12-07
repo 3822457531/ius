@@ -753,7 +753,7 @@ func (h *PaymentHandler) ConfirmJihuoGift(c *gin.Context) {
 	})
 }
 
-// ConfirmJihuoCreditGift 授信报单：扣付款人授信可用额度（免手续费），为收款人创建激活/复投订单
+// ConfirmJihuoCreditGift 授信报单：扣付款人授信可用额度 + 另扣算力余额 1% 服务费（与快捷赠与一致），为收款人创建激活/复投订单
 func (h *PaymentHandler) ConfirmJihuoCreditGift(c *gin.Context) {
 	var data struct {
 		Code     string  `json:"code"`
@@ -800,8 +800,14 @@ func (h *PaymentHandler) ConfirmJihuoCreditGift(c *gin.Context) {
 	_ = h.DB.First(&giver, giver.Id)
 
 	amount := math.Round(data.Power*1e6) / 1e6
+	const creditGiftFeePct = 1.0
+	feeAmount := math.Round(amount*creditGiftFeePct/100.0*1e6) / 1e6
 	if giver.CreditAvailable < amount {
 		resp.ERROR(c, fmt.Sprintf("授信可用额度不足：需要 %.6f，当前可用 %.6f", amount, giver.CreditAvailable))
+		return
+	}
+	if feeAmount > 0 && giver.Power < feeAmount {
+		resp.ERROR(c, fmt.Sprintf("算力余额不足支付手续费：需要 %.6f，当前算力 %.6f", feeAmount, giver.Power))
 		return
 	}
 
@@ -862,6 +868,58 @@ func (h *PaymentHandler) ConfirmJihuoCreditGift(c *gin.Context) {
 	}
 
 	txErr := h.DB.Transaction(func(tx *gorm.DB) error {
+		// 1% 服务费从算力余额扣除（不够则整笔失败）
+		if feeAmount > 0 {
+			res := tx.Model(&model.User{}).
+				Where("id = ? AND power >= ?", giver.Id, feeAmount).
+				UpdateColumn("power", gorm.Expr("power - ?", feeAmount))
+			if res.Error != nil {
+				return res.Error
+			}
+			if res.RowsAffected == 0 {
+				return fmt.Errorf("算力余额不足支付手续费")
+			}
+			var afterFee model.User
+			_ = tx.Select("power").First(&afterFee, giver.Id)
+			if err := tx.Create(&model.PowerLog{
+				UserId:    giver.Id,
+				Username:  giver.Username,
+				Type:      types.PowerZy,
+				Amount:    feeAmount,
+				Balance:   afterFee.Power,
+				Mark:      types.PowerSub,
+				Model:     fmt.Sprintf("授信报单服务费:受益人(%s)", receiver.Username),
+				Remark:    fmt.Sprintf("授信报单服务费 %.6f（%.4f%%），订单号：%s", feeAmount, creditGiftFeePct, orderNo),
+				CreatedAt: time.Now(),
+			}).Error; err != nil {
+				return err
+			}
+			// 服务费按配置比例静默回流认购池（与快捷赠与一致）
+			poolPct := 100.0
+			if h.App.SysConfig != nil {
+				poolPct = h.App.SysConfig.TransferFeeToPoolPercent
+				if poolPct < 0 {
+					poolPct = 0
+				}
+				if poolPct > 100 {
+					poolPct = 100
+				}
+			}
+			poolIn := math.Round(feeAmount*poolPct/100.0*1e6) / 1e6
+			if poolIn > 0 {
+				var pool model.PowerPool
+				_ = tx.Where("id = ?", 1).FirstOrCreate(&pool, model.PowerPool{
+					BaseModel:  model.BaseModel{Id: 1},
+					TotalPower: 0,
+					TotalUsdt:  0,
+				})
+				if err := tx.Model(&model.PowerPool{}).Where("id = ?", 1).
+					UpdateColumn("total_power", gorm.Expr("total_power + ?", poolIn)).Error; err != nil {
+					return err
+				}
+			}
+		}
+
 		if err := h.creditService.SpendForGift(tx, giver.Id, giver.Username, amount, orderNo, receiver.Username, h.App.SysConfig); err != nil {
 			return err
 		}
@@ -921,7 +979,6 @@ func (h *PaymentHandler) ConfirmJihuoCreditGift(c *gin.Context) {
 			return err
 		}
 
-		// 同一事务内：收款人侧不因授信单抬高 Max；可用额度只加给收款人直推上级
 		return h.creditService.AfterGift(tx, giver, receiver, amount, h.App.SysConfig)
 	})
 	if txErr != nil {
@@ -935,17 +992,18 @@ func (h *PaymentHandler) ConfirmJihuoCreditGift(c *gin.Context) {
 	go h.processConsumeRewardsAsync(receiver, amount, "授信报单")
 
 	var updatedGiver model.User
-	_ = h.DB.Select("credit_max", "credit_available", "credit_debt").First(&updatedGiver, giver.Id)
+	_ = h.DB.Select("credit_max", "credit_available", "credit_debt", "power").First(&updatedGiver, giver.Id)
 
 	resp.SUCCESS(c, gin.H{
-		"order_no":          orderNo,
-		"power":             amount,
-		"fee":               0,
-		"total":             amount,
-		"receiver":          receiver.Username,
-		"credit_max":        updatedGiver.CreditMax,
-		"credit_available":  updatedGiver.CreditAvailable,
-		"credit_debt":       updatedGiver.CreditDebt,
+		"order_no":         orderNo,
+		"power":            amount,
+		"fee":              feeAmount,
+		"total":            amount,
+		"receiver":         receiver.Username,
+		"credit_max":       updatedGiver.CreditMax,
+		"credit_available": updatedGiver.CreditAvailable,
+		"credit_debt":      updatedGiver.CreditDebt,
+		"power_balance":    updatedGiver.Power,
 	})
 }
 
@@ -1846,14 +1904,27 @@ func (h *PaymentHandler) distributeTeamRewardByWeakArea(currentUserID int, perfo
 				}
 
 				useDiffBefore := pathUserSidePerfAfter > pathUserOtherPerfAfter
+				var teamCreditBase float64
 				if useDiffBefore {
+					teamCreditBase = pathUserDiffBefore
 					rewardAmount = pathUserDiffBefore * receiverScale
 					logger.Info("团队奖励用户ID:", userID, "小区变大区，使用累加前差值计算奖励:", rewardAmount, "差值:", pathUserDiffBefore, "比例:", receiverScale)
 				} else {
+					teamCreditBase = performance
 					rewardAmount = performance * receiverScale
 					logger.Info("团队奖励用户ID:", userID, "仍为小区，使用本次投入计算奖励:", rewardAmount, "投入金额:", performance, "比例:", receiverScale)
 				}
+
+				// 授信小区可用额度：与 team_reward_pro 算力奖独立，只用 credit_team_rate × 弱区业绩 base
+				if h.creditService != nil && teamCreditBase > 0 {
+					if err := h.creditService.GrantAvailableFromTeam(h.DB, uint(userID), teamCreditBase, h.App.SysConfig, investorUsername); err != nil {
+						logger.Error("授信小区可用额度发放失败:", err, "用户ID:", userID)
+					}
+				}
 			}
+
+			// 先占位去重：同一用户本次事件只处理一次（授信已发；算力可为 0）
+			rewardedUsers[userID] = true
 
 			if rewardAmount <= 0 {
 				logger.Info("【量碰跳过】计算奖励为0，用户ID:", userID, "层号:", layerNo)
@@ -1871,9 +1942,6 @@ func (h *PaymentHandler) distributeTeamRewardByWeakArea(currentUserID int, perfo
 			totalReleased := h.releaseSuperiorPowerFromMultipleOrders(userOrders, rewardAmount, investorUsername, productName, "团队奖励", uint(currentUserID))
 			logger.Info(fmt.Sprintf("【量碰完成】收奖用户=%d %d号层 应发=%.2f 实发=%.2f 烧伤=%.2f",
 				userID, layerNo, rewardAmount, totalReleased, rewardAmount-totalReleased))
-
-			// 标记该用户已经领取过本次团队奖励
-			rewardedUsers[userID] = true
 		}
 
 		// 找到弱区后，继续向上查找（可能还有更上层的弱区）
@@ -2518,6 +2586,12 @@ func (h *PaymentHandler) releaseSuperiorPower(order model.Order, releasePower fl
 			logger.Error("更新订单状态失败:", res.Error)
 		} else {
 			logger.Info("订单状态更新成功")
+			// 待释放结束 → 重算授信 Max（可降为 0；不截断 Available）
+			if h.creditService != nil {
+				if err := h.creditService.RecalcMax(h.DB, order.UserId, h.App.SysConfig); err != nil {
+					logger.Error("订单完成后授信 Max 重算失败:", err, "user_id:", order.UserId)
+				}
+			}
 		}
 	}
 

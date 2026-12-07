@@ -863,7 +863,7 @@
     </div>
   </van-popup>
 
-  <!-- 授信报单：底部弹层（免手续费，扣授信可用额度） -->
+  <!-- 授信报单：扣可用授信 + 算力余额 1% 手续费 -->
   <van-popup
     v-model:show="creditGiftDialog"
     position="bottom"
@@ -915,14 +915,20 @@
       </div>
 
       <div v-if="creditGiftPreview" class="wx-pay__fee">
-        {{ t('invitation.creditGiftFeeSummary', { recv: creditGiftPreview.recv }) }}
+        {{ t('invitation.creditGiftFeeSummary', {
+          recv: creditGiftPreview.recv,
+          fee: creditGiftPreview.fee,
+          pct: creditGiftPreview.pct,
+        }) }}
       </div>
-      <!-- 报单范围提示：后端仅允许报给推荐伞下的用户 -->
       <div class="wx-pay__fee wx-pay__fee--hint">
         {{ t('invitation.creditGiftScopeHint') }}
       </div>
       <div v-if="creditGiftPreview?.insufficient" class="wx-pay__fee wx-pay__fee--warn">
         <span>{{ t('invitation.creditGiftInsufficient', { need: creditGiftPreview.recv, avail: creditGiftPreview.balance }) }}</span>
+      </div>
+      <div v-if="creditGiftPreview?.feeInsufficient" class="wx-pay__fee wx-pay__fee--warn">
+        <span>{{ t('invitation.creditGiftFeeInsufficient', { fee: creditGiftPreview.fee, balance: creditGiftPreview.powerBalance }) }}</span>
       </div>
 
       <div class="wx-pay__pwd">
@@ -2024,7 +2030,7 @@ const creditMax = ref(0)
 const creditAvailable = ref(0)
 const creditDebt = ref(0)
 const creditLegacy = ref(false)
-const creditLegacyBase = ref(50000)
+const creditLegacyBase = ref(20000)
 const creditLegacyMin = ref(10000)
 const authPassword = ref("")
 const scanFillTarget = ref('transfer') // transfer | gift | creditGift
@@ -2128,16 +2134,21 @@ const giftPreview = computed(() => {
   return { pct, fee, recv, total, insufficient, balance }
 })
 
-/** 授信报单免手续费，校验可用授信 */
+/** 授信报单：扣可用授信 + 算力余额另扣 1% 手续费 */
+const creditGiftFeePct = 1
 const creditGiftPreview = computed(() => {
   const raw = parseFloat(String(creditGift.value.power ?? '').trim())
   if (creditGift.value.power === '' || creditGift.value.power === null || Number.isNaN(raw) || raw <= 0) {
     return null
   }
   const recv = Math.round(raw * 1e6) / 1e6
+  const pct = creditGiftFeePct
+  const fee = Math.round(recv * pct / 100 * 1e6) / 1e6
   const balance = Number(creditAvailable.value || 0)
+  const powerBalance = Number(form.value?.power || 0)
   const insufficient = !Number.isNaN(balance) && recv > balance + 1e-9
-  return { recv, insufficient, balance }
+  const feeInsufficient = fee > 0 && !Number.isNaN(powerBalance) && fee > powerBalance + 1e-9
+  return { recv, pct, fee, insufficient, feeInsufficient, balance, powerBalance }
 })
 
 
@@ -2530,7 +2541,7 @@ const submitGiftPay = () => {
   }).catch(() => {})
 }
 
-// 授信报单：免手续费，扣可用授信
+// 授信报单：扣可用授信 + 算力 1% 手续费
 const submitCreditGiftPay = () => {
   if (!String(creditGift.value.code || '').trim()) {
     return showNotify({ type: 'danger', message: t('invitation.giftCodeRequired') })
@@ -2550,11 +2561,21 @@ const submitCreditGiftPay = () => {
       }),
     })
   }
+  if (creditGiftPreview.value?.feeInsufficient) {
+    return showNotify({
+      type: 'danger',
+      message: t('invitation.creditGiftFeeInsufficient', {
+        fee: creditGiftPreview.value.fee,
+        balance: creditGiftPreview.value.powerBalance,
+      }),
+    })
+  }
 
   showConfirmDialog({
     title: t('invitation.creditGiftConfirmTitle'),
     message: t('invitation.creditGiftConfirmMessage', {
       power: creditGiftPreview.value?.recv ?? creditGift.value.power,
+      fee: creditGiftPreview.value?.fee ?? 0,
     }),
   }).then(() => {
     creditGiftSubmitting.value = true

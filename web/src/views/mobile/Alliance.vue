@@ -1,1341 +1,299 @@
+<!-- eslint-disable vue/multi-word-component-names -->
 <template>
   <div class="alliance custom-scroll">
-    <div class="alliance__layout" :class="{ 'alliance__layout--locked': !allianceEnabled }">
-      <!-- 会员身份卡 -->
-      <section class="member-card" :class="'member-card--' + myTier.key">
-        <div class="member-card__shine" aria-hidden="true" />
-        <div class="member-card__orb member-card__orb--a" aria-hidden="true" />
-        <div class="member-card__orb member-card__orb--b" aria-hidden="true" />
 
-        <div class="member-card__top">
-          <div class="member-card__brand">
-            <span class="member-card__flag">CN</span>
-            <div>
-              <h1>{{ t('alliance.title') }}</h1>
-              <p>{{ t('alliance.subtitle') }}</p>
-            </div>
+    <div class="navigation-wrap"><nav class="zone-nav" :aria-label="t('alliance.zoneNavLabel')"><button v-for="z in zones" :key="z.key" type="button" :class="{ selected: active === z.key }" :aria-pressed="active === z.key" @click="changeZone(z.key)"><van-icon :name="z.icon" />{{ z.label }}</button></nav></div>
+    <main>
+      <div v-if="loadError" class="error-panel" role="alert"><van-icon name="warning-o" /><span>{{ loadError }}</span><button type="button" @click="load">{{ t('alliance.reload') }}</button></div>
+      <div class="workspace-tabs" :aria-label="t('alliance.contentSwitch')"><button type="button" :class="{ active: workspace === 'market' }" @click="workspace = 'market'">{{ active === 'private' ? t('alliance.tabMyListings') : t('alliance.tabMerchants') }}</button><button type="button" :class="{ active: workspace === 'orders' }" @click="workspace = 'orders'">{{ active === 'private' ? t('alliance.tabReports') : t('alliance.tabOrders') }}</button><span v-if="pendingOrders">{{ pendingOrders }}</span><button type="button" class="messages-link" :class="{ 'has-unread': totalUnread }" @click="openInbox"><van-icon name="chat-o" /> {{ t('alliance.messages') }}<span v-if="totalUnread" class="chat-unread">{{ unreadLabel(totalUnread) }}</span></button></div>
+      <section v-if="workspace === 'market'">
+        <div class="section-heading"><div><h2>{{ zone.label }}</h2><p>{{ zone.description }}</p></div><button class="button button-primary button-small" type="button" :disabled="!canCreate || loading" @click="edit()"><van-icon name="plus" /> {{ t('alliance.listNow') }}</button></div>
+        <div v-if="limit" class="quota-line"><span><van-icon name="shop-o" /> {{ t('alliance.quota', { listed, limit }) }}</span><span>{{ active === 'private' ? t('alliance.privateOnly') : t('alliance.escrowHint') }}</span></div>
+        <div v-if="loading && !currentListings.length" class="state-panel"><van-loading size="24">{{ t('alliance.loadingListings') }}</van-loading></div>
+        <div v-else-if="!currentListings.length && !loadError" class="state-panel"><span class="state-icon"><van-icon name="shop-o" /></span><h3>{{ active === 'private' ? t('alliance.emptyPrivateTitle') : t('alliance.emptyPublicTitle') }}</h3><p>{{ active === 'private' ? t('alliance.emptyPrivateDesc') : t('alliance.emptyPublicDesc') }}</p><button v-if="canCreate" type="button" class="button button-primary" @click="edit()">{{ t('alliance.publishFirst') }}</button></div>
+        <div class="merchant-grid">
+          <article v-for="item in currentListings" :key="item.id" class="merchant-card" :class="{ 'is-offline': isOffline(item) }">
+            <div class="merchant-heading"><button class="merchant-image" type="button" :aria-label="t('alliance.openProduct', { name: item.name })" @click="openTarget(item)"><img v-if="item.image && !failedImages.has(item.image)" :src="item.image" :alt="item.name" @error="imageFailed(item.image)" /><van-icon v-else name="shop-o" /></button><div class="merchant-identity"><div class="merchant-label">{{ active === 'private' ? t('alliance.badgePrivateProduct') : t('alliance.badgeMerchant') }}<span v-if="mine(item)">{{ t('alliance.badgeMine') }}</span><span v-if="isOffline(item)" class="offline-badge">{{ t('alliance.badgeOffline') }}</span></div><h3>{{ item.name }}</h3><a v-if="item.phone" :href="'tel:' + item.phone"><van-icon name="phone-o" /> {{ item.phone }}</a><span v-else class="muted">{{ active === 'private' ? t('alliance.privateMerchantHint') : t('alliance.publicMerchantHint') }}</span></div><button v-if="mine(item)" type="button" class="icon-button edit-trigger" :aria-label="t('alliance.editProduct')" @click="edit(item)"><van-icon name="edit" /></button></div>
+            <div v-if="active !== 'private'" class="c2c-terms"><div class="c2c-rate-row"><span class="c2c-key">{{ t('alliance.ratioLabel') }}</span><strong>{{ t('alliance.ratioValue', { pay: formatPower(item.payPower), amount: formatPower(item.productAmount) }) }}</strong></div><div class="c2c-rate-row"><span class="c2c-key">{{ t('alliance.limitLabel') }}</span><strong v-if="item.limitReady">{{ t('alliance.limitValue', { min: formatPower(item.minPower), max: formatPower(item.maxPower) }) }}</strong><strong v-else class="c2c-missing">{{ t('alliance.limitMissing') }}</strong></div></div>
+            <div v-else class="private-price"><span>{{ t('alliance.priceLabel') }}</span><strong><small>¥</small>{{ formatPower(item.price) }}</strong><span class="private-badge"><van-icon name="eye-o" /> {{ t('alliance.privateOnly') }}</span></div>
+            <div v-if="active === 'profit'" class="profit-panel"><div><span>{{ t('alliance.profitMerchant') }}</span><strong>{{ formatPower(item.profitPower) }}</strong></div><div><span>{{ t('alliance.profitBuyerPending') }}</span><strong>{{ formatPower(item.profitPower * 5) }}</strong></div><div><span>{{ t('alliance.profitMerchantPending') }}</span><strong>{{ formatPower(item.profitPower) }}</strong></div></div>
+            <div class="merchant-note"><van-icon :name="active === 'private' ? 'info-o' : 'shield-o'" /><span>{{ active === 'private' ? t('alliance.notePrivate') : t('alliance.notePublic') }}</span></div>
+            <div class="merchant-actions"><button v-if="active !== 'private'" type="button" class="text-button support-button" @click="appeal()">{{ t('alliance.appeal') }}</button><button v-if="!mine(item)" type="button" class="button button-secondary chat-entry" :class="{ 'has-unread': unreadOf(item.id) }" @click="openChat(item.id, item.ownerId)"><van-icon name="chat-o" /> {{ t('alliance.chatButton') }}<span v-if="unreadOf(item.id)" class="chat-unread">{{ unreadLabel(unreadOf(item.id)) }}</span></button><button v-if="mine(item) && active !== 'private'" type="button" class="button button-secondary chat-entry" :class="{ 'has-unread': unreadOf(item.id) }" @click="openInquiries(item)"><van-icon name="chat-o" /> {{ t('alliance.chatButton') }}<template v-if="inquiryCount(item)"> · {{ inquiryCount(item) }}</template><span v-if="unreadOf(item.id)" class="chat-unread">{{ unreadLabel(unreadOf(item.id)) }}</span></button><button v-if="!mine(item)" type="button" class="button button-primary" :disabled="!!busy || !item.limitReady" @click="openExchange(item)">{{ item.limitReady ? t('alliance.exchangeNow') : t('alliance.exchangeBlocked') }}</button><button v-if="mine(item)" type="button" class="button button-secondary" @click="edit(item)">{{ t('alliance.editProduct') }}</button><button v-if="mine(item) && !isOffline(item)" type="button" class="button button-secondary" :disabled="!!busy" @click="toggleOffline(item)">{{ busy === 'status:' + item.id ? t('alliance.processing') : t('alliance.offline') }}</button><button v-if="mine(item) && isOffline(item)" type="button" class="button button-primary" :disabled="!!busy" @click="toggleOffline(item)">{{ busy === 'status:' + item.id ? t('alliance.processing') : t('alliance.online') }}</button><button v-if="active === 'private' && !isOffline(item)" type="button" class="button button-primary" @click="report(item)">{{ t('alliance.report') }}</button></div>
+        </article>
           </div>
-          <div class="member-card__badge">
-            <van-icon name="medal-o" size="18" />
-            <span>{{ myTier.label }}</span>
-          </div>
-        </div>
-
-        <div class="member-card__power">
-          <span class="member-card__power-label">{{ t('alliance.powerInvested') }}</span>
-          <div class="member-card__power-row">
-            <strong>{{ formatNum(myPower) }}</strong>
-            <em>{{ t('alliance.powerUnit') }}</em>
-          </div>
-        </div>
-
-        <div class="member-card__progress">
-          <div class="member-card__progress-head">
-            <span>{{ t('alliance.currentTier') }} · {{ myTier.label }}</span>
-            <span v-if="nextTier">{{ t('alliance.toNext', { name: nextTier.label }) }}</span>
-            <span v-else>{{ t('alliance.topTier') }}</span>
-          </div>
-          <div class="member-card__bar">
-            <i :style="{ width: progressPct + '%' }" />
-          </div>
-          <p v-if="nextTier" class="member-card__gap">
-            {{ t('alliance.needMore', { n: formatNum(Math.max(0, nextTier.min - myPower)) }) }}
-          </p>
-        </div>
+        <p v-if="currentListings.length" class="list-end"><van-icon name="shield-o" /> {{ active === 'private' ? t('alliance.listEndPrivate') : t('alliance.listEndPublic') }}</p>
       </section>
-
-      <!-- 等级阶梯 -->
-      <section class="tier-rail glass">
-        <div class="section-head">
-          <span class="section-kicker">MEMBERSHIP</span>
-          <h2>{{ t('alliance.tierLadder') }}</h2>
-        </div>
-        <div class="tier-rail__scroll">
-          <button
-            v-for="(tier, idx) in tiers"
-            :key="tier.key"
-            type="button"
-            class="tier-chip"
-            :class="[
-              'tier-chip--' + tier.key,
-              { 'is-active': tier.key === myTier.key, 'is-passed': isTierPassed(tier) },
-            ]"
-          >
-            <span class="tier-chip__idx">{{ idx + 1 }}</span>
-            <span class="tier-chip__name">{{ tier.label }}</span>
-            <span class="tier-chip__range">{{ tier.range }}</span>
-          </button>
-        </div>
+      <section v-else>
+        <div class="section-heading"><div><h2>{{ active === 'private' ? t('alliance.reportsTitle') : t('alliance.ordersTitle') }}</h2><p>{{ active === 'private' ? t('alliance.reportsDesc') : t('alliance.ordersDesc') }}</p></div><button type="button" class="icon-button" :aria-label="t('alliance.refreshOrders')" @click="active === 'private' ? loadGifts() : load()"><van-icon name="replay" /></button></div>
+        <div v-if="active !== 'private'" class="order-filters"><button v-for="f in orderFilters" :key="f.key" type="button" :class="{ selected: orderFilter === f.key }" @click="orderFilter = f.key">{{ f.label }}</button></div>
+        <div v-if="active !== 'private' && !visibleOrders.length" class="state-panel"><span class="state-icon"><van-icon name="orders-o" /></span><h3>{{ t('alliance.noOrdersTitle') }}</h3><p>{{ t('alliance.noOrdersDesc') }}</p><button type="button" class="button button-secondary" @click="workspace = 'market'">{{ t('alliance.browseListings') }}</button></div>
+        <article v-for="order in active === 'private' ? [] : visibleOrders" :key="order.id" class="order-card"><div class="order-top"><span>{{ String(order.sellerId) === String(me.userId) ? t('alliance.orderSell') : t('alliance.orderBuy') }} · #{{ order.id }}</span><span class="status-badge" :class="order.status">{{ statusText(order.status) }}</span></div><h3>{{ order.remark || listingName(order.listingId) }}</h3><div class="order-amounts"><span>{{ order.status === 'done' ? t('alliance.settledPower') : order.status === 'cancelled' ? t('alliance.refundedPower') : t('alliance.escrowedPower') }}<strong>{{ formatPower(order.payPower) }}</strong></span><span>{{ t('alliance.buyerFee') }}<strong>{{ formatPower(order.feePower) }}</strong></span></div><div class="order-progress"><span class="done">{{ t('alliance.stepPaid') }}</span><i :class="{ done: order.sellerConfirmed }" /><span :class="{ done: order.sellerConfirmed }">{{ t('alliance.stepSent') }}</span><i :class="{ done: order.status === 'done' }" /><span :class="{ done: order.status === 'done' }">{{ t('alliance.stepReceived') }}</span></div><p v-if="order.zone === 'profit'" class="pending-note">{{ t('alliance.pendingLine', { label: order.status === 'done' ? t('alliance.pendingGenerated') : t('alliance.pendingAfterDone'), buyer: formatPower(order.customerPending), seller: formatPower(order.merchantPending) }) }}</p><div class="merchant-actions"><button type="button" class="text-button support-button" @click="appeal(order)">{{ t('alliance.appeal') }}</button><button type="button" class="button button-secondary" @click="openChat(order.listingId, String(order.sellerId) === String(me.userId) ? order.buyerId : order.sellerId)">{{ t('alliance.contactPeer') }}</button><button v-if="canCancelOrder(order, me.userId)" type="button" class="button button-secondary" :disabled="!!busy" @click="cancelOrder(order)">{{ busy === 'cancel:' + order.id ? t('alliance.processing') : t('alliance.cancelOrder') }}</button><button v-if="orderAction(order, me.userId)" type="button" class="button button-primary" :disabled="!!busy" @click="confirmOrder(order)">{{ busy === 'order:' + order.id ? t('alliance.processing') : t('alliance.action.' + orderAction(order, me.userId)) }}</button></div></article>
+        <template v-if="active === 'private'"><div v-if="giftLoading" class="state-panel"><van-loading size="24">{{ t('alliance.giftsLoading') }}</van-loading></div><div v-else-if="giftLoadError" class="error-panel"><span>{{ giftLoadError }}</span><button type="button" @click="loadGifts">{{ t('alliance.retry') }}</button></div><div v-else-if="!gifts.length" class="state-panel"><span class="state-icon"><van-icon name="gift-o" /></span><h3>{{ t('alliance.giftsEmptyTitle') }}</h3><p>{{ t('alliance.giftsEmptyDesc') }}</p></div><article v-for="g in gifts" :key="g.id" class="gift-record"><span class="gift-icon"><van-icon name="gift-o" /></span><div><h3>{{ g.model }}</h3><p>{{ g.remark }}</p></div><strong>{{ formatPower(g.amount) }}<small>{{ t('alliance.powerUnit') }}</small></strong></article></template>
       </section>
-
-      <!-- 分区切换 -->
-      <div class="zone-tabs glass" role="tablist" :data-active="activeTab">
-        <button
-          v-for="tab in tabs"
-          :key="tab.key"
-          type="button"
-          class="zone-tabs__item"
-          :class="{ active: activeTab === tab.key }"
-          role="tab"
-          :aria-selected="activeTab === tab.key"
-          @click="activeTab = tab.key"
-        >
-          <van-icon :name="tab.icon" size="16" />
-          <span>{{ tab.label }}</span>
-        </button>
+    </main>
+    <van-popup v-model:show="showEdit" class="alliance-sheet" :z-index="6001" position="bottom" round teleport="body" :close-on-click-overlay="!saving && !uploading">
+      <div class="sheet-body"><div class="sheet-handle" /><div class="sheet-heading"><div><span class="eyebrow">MERCHANT WORKSPACE</span><h2>{{ form.id ? t('alliance.editTitle') : t('alliance.createTitle') }}</h2><p>{{ t('alliance.editSubtitle', { zone: zone.label }) }}</p></div><button type="button" class="icon-button" :aria-label="t('alliance.closeEditor')" :disabled="saving || uploading" @click="showEdit = false"><van-icon name="cross" /></button></div><div class="sheet-scroll"><div class="cover-editor"><van-image v-if="form.image" :src="form.image" width="80" height="80" fit="cover" radius="14" /><span v-else class="cover-placeholder"><van-icon name="photo-o" /></span><div><h3>{{ t('alliance.coverTitle') }}</h3><p>{{ t('alliance.coverHint') }}</p><van-uploader :after-read="uploadImage" :disabled="uploading" accept="image/*"><button type="button" class="text-button">{{ uploading ? t('alliance.uploading') : t('alliance.uploadImage') }}</button></van-uploader></div></div><div class="field-group"><h3>{{ t('alliance.basicInfo') }}</h3><van-field v-model="form.name" :label="t('alliance.fieldName')" :placeholder="t('alliance.namePlaceholder')" maxlength="128" /><van-field v-model="form.phone" :label="t('alliance.fieldPhone')" :placeholder="t('alliance.phonePlaceholder')" type="tel" /><van-field v-model="form.image" :label="t('alliance.fieldImage')" :placeholder="t('alliance.imagePlaceholder')" /><van-field v-if="active !== 'private'" v-model="form.url" :label="t('alliance.fieldUrl')" placeholder="https://" /><van-field v-else v-model="form.price" :label="t('alliance.fieldPrice')" type="number" :placeholder="t('alliance.pricePlaceholder')" /></div><div v-if="active !== 'private'" class="field-group"><h3>{{ t('alliance.exchangeSettings') }}</h3><van-field v-model="form.payPower" :label="t('alliance.payPowerLabel')" type="number" :placeholder="t('alliance.payPowerPlaceholder')" /><van-field v-model="form.productAmount" :label="t('alliance.productAmountLabel')" type="number" :placeholder="t('alliance.productAmountPlaceholder')" /><div class="rate-preview"><van-icon name="exchange" /><span>{{ ratioPreview || t('alliance.ratioValue', { pay: formatPower(form.payPower), amount: formatPower(form.productAmount) }) }}</span></div><van-field v-model="form.minPower" :label="t('alliance.minPowerLabel')" type="number" :placeholder="t('alliance.minPowerPlaceholder')" /><van-field v-model="form.maxPower" :label="t('alliance.maxPowerLabel')" type="number" :placeholder="t('alliance.maxPowerPlaceholder')" /><van-field v-if="active === 'profit'" v-model="form.profitPower" :label="t('alliance.profitPowerLabel')" type="number" :placeholder="t('alliance.profitPowerPlaceholder')" /><div class="form-note"><van-icon name="info-o" /><span>{{ active === 'profit' ? t('alliance.noteProfit') : t('alliance.noteExchange') }}</span></div></div><p v-if="formError" class="form-error" role="alert">{{ errorText(t, formError) }}</p></div><div class="sheet-footer"><button type="button" class="button button-secondary" :disabled="saving || uploading" @click="showEdit = false">{{ t('alliance.cancel') }}</button><button type="button" class="button button-primary" :disabled="saving || uploading" @click="saveListing">{{ saving ? t('alliance.saving') : (form.id ? t('alliance.saveEdit') : t('alliance.confirmPublish')) }}</button></div></div>
+    </van-popup>
+    <van-popup v-model:show="showGift" class="alliance-sheet" :z-index="6001" position="bottom" round teleport="body" :close-on-click-overlay="!gifting"><div class="sheet-body"><div class="sheet-handle" /><div class="sheet-heading"><div><span class="eyebrow">PRIVATE COMMERCE</span><h2>{{ t('alliance.giftTitle') }}</h2><p>{{ giftProduct?.name }}</p></div><button class="icon-button" type="button" :aria-label="t('alliance.closeGift')" :disabled="gifting" @click="closeGift"><van-icon name="cross" /></button></div><div class="sheet-scroll"><div class="form-note"><van-icon name="info-o" /><span>{{ t('alliance.giftNote') }}</span></div><div class="field-group"><van-field v-model="gift.code" :label="t('alliance.giftCodeLabel')" :placeholder="t('alliance.giftCodePlaceholder')" /><van-field v-model="gift.power" :label="t('alliance.giftPowerLabel')" type="number" :placeholder="t('alliance.giftPowerPlaceholder')" /><van-field v-model="gift.password" :label="t('alliance.giftPasswordLabel')" type="password" autocomplete="off" :placeholder="t('alliance.giftPasswordPlaceholder')" /></div><div class="gift-summary"><span>{{ t('alliance.giftPowerSummary') }}<strong>{{ formatPower(gift.power) }}</strong></span><span>{{ t('alliance.feeLabel') }}<strong>{{ formatPower(calcExchangeFee(gift.power || 0)) }}</strong></span><span>{{ t('alliance.giftTotalLabel') }}<strong>{{ t('alliance.powerAmount', { n: formatPower(Number(gift.power || 0) + calcExchangeFee(gift.power || 0)) }) }}</strong></span></div><p v-if="giftFormError" class="form-error" role="alert">{{ errorText(t, giftFormError) }}</p></div><div class="sheet-footer"><button type="button" class="button button-secondary" :disabled="gifting" @click="closeGift">{{ t('alliance.cancel') }}</button><button type="button" class="button button-primary" :disabled="gifting" @click="submitGift">{{ gifting ? t('alliance.gifting') : t('alliance.confirmGift') }}</button></div></div></van-popup>
+    <van-dialog v-model:show="showLink" :z-index="6005" :title="linkTarget?.name" show-cancel-button :confirm-button-text="t('alliance.copyLink')" :cancel-button-text="t('alliance.close')" @confirm="copyLink"><p class="link-description">{{ t('alliance.linkDesc') }}</p><p class="link-value">{{ linkTarget?.url || t('alliance.noLink') }}</p></van-dialog>
+    <van-popup v-model:show="showExchange" class="exchange-popup" :z-index="6002" round position="center" teleport="body" :close-on-click-overlay="!busy">
+      <div v-if="exchangeTarget" class="exchange-body">
+        <h2>{{ t('alliance.exchangeTitle') }}</h2>
+        <p class="exchange-product">{{ exchangeTarget.name }}</p>
+        <div class="exchange-input"><span>{{ t('alliance.exchangePowerLabel') }}</span><input v-model="exchangePower" type="number" inputmode="decimal" :placeholder="t('alliance.exchangePowerPlaceholder')" :disabled="!!busy" /><small>{{ t('alliance.exchangeRange', { min: formatPower(exchangeLimitOf.min), max: formatPower(exchangeLimitOf.max) }) }}</small></div>
+        <p class="exchange-hint">{{ t('alliance.exchangeRateLine', { pay: formatPower(exchangeTarget.payPower), amount: formatPower(exchangeTarget.productAmount) }) }}</p>
+        <div class="exchange-lines"><span>{{ t('alliance.payable') }}<strong>{{ t('alliance.powerAmount', { n: formatPower(exchangeQuoteOf.total) }) }}</strong></span><span>{{ t('alliance.feeLabel') }}<strong>{{ t('alliance.powerAmount', { n: formatPower(exchangeQuoteOf.fee) }) }}</strong></span><span>{{ t('alliance.receivablePoints') }}<strong>{{ formatPower(exchangeQuoteOf.amount) }}</strong></span></div>
+        <p v-if="exchangeQuoteOf.error" class="exchange-error">{{ errorText(t, exchangeQuoteOf.error) }}</p>
+        <div class="exchange-actions"><button type="button" class="exchange-cancel" :disabled="!!busy" @click="showExchange = false">{{ t('alliance.cancel') }}</button><button type="button" class="exchange-confirm" :disabled="!!busy || !!exchangeQuoteOf.error" @click="submitExchange">{{ busy ? t('alliance.submitting') : t('alliance.confirmPay') }}</button></div>
       </div>
-
-      <!-- 上架规则条 -->
-      <section class="rule-bar glass">
-        <div class="rule-bar__icon">
-          <van-icon name="shield-o" size="20" color="#fff" />
-        </div>
-        <div class="rule-bar__body">
-          <strong>{{ t('alliance.listRuleTitle') }}</strong>
-          <p>{{ t('alliance.listRuleShort') }}</p>
-          <span class="rule-bar__fee">{{ t('alliance.feeTip') }}</span>
-        </div>
-        <button
-          v-if="canList"
-          type="button"
-          class="rule-bar__cta"
-          @click="openListDialog"
-        >
-          {{ t('alliance.listLink') }}
-          <small>{{ myListingsCount }}/3</small>
-        </button>
-        <div v-else class="rule-bar__lock">
-          <van-icon name="lock" size="14" />
-          <span>{{ t('alliance.listNeedStar3') }}</span>
-        </div>
-      </section>
-
-      <!-- 兑换区 -->
-      <section v-if="activeTab === 'exchange'" class="zone-panel">
-        <article v-for="(item, i) in exchangeList" :key="item.id" class="deal-card glass" :style="{ '--delay': i * 40 + 'ms' }">
-          <div class="deal-card__accent deal-card__accent--blue" />
-          <div class="deal-card__head">
-            <div class="deal-card__avatar deal-card__avatar--ex">
-              <van-icon name="exchange" size="22" color="#fff" />
-            </div>
-            <div class="deal-card__title">
-              <h3>{{ item.name }}</h3>
-              <a class="deal-card__phone" :href="'tel:' + item.phone">
-                <van-icon name="phone-o" size="13" />
-                {{ item.phone }}
-              </a>
-            </div>
-            <button type="button" class="deal-card__link" @click="openLinkDialog(item)">
-              <van-icon name="link-o" size="14" />
-              {{ t('alliance.openLink') }}
-            </button>
-          </div>
-
-          <div class="deal-card__metrics">
-            <div class="metric">
-              <span>{{ t('alliance.exchangeRate') }}</span>
-              <strong>1万 → 700</strong>
-              <em>{{ t('alliance.pointsUnit') }}</em>
-            </div>
-            <div class="metric">
-              <span>{{ t('alliance.serviceFee') }}</span>
-              <strong>1%</strong>
-              <em>{{ t('alliance.perDeal') }}</em>
-            </div>
-          </div>
-
-          <button type="button" class="deal-card__cta" @click="onExchange(item)">
-            {{ t('alliance.doExchange') }}
-          </button>
-        </article>
-        <p v-if="!exchangeList.length" class="alliance-empty">{{ t('alliance.empty') }}</p>
-      </section>
-
-      <!-- 让利区 -->
-      <section v-else-if="activeTab === 'profit'" class="zone-panel">
-        <article v-for="(item, i) in profitList" :key="item.id" class="deal-card glass" :style="{ '--delay': i * 40 + 'ms' }">
-          <div class="deal-card__accent deal-card__accent--gold" />
-          <div class="deal-card__head">
-            <div class="deal-card__avatar deal-card__avatar--pf">
-              <van-icon name="gift-o" size="22" color="#fff" />
-            </div>
-            <div class="deal-card__title">
-              <h3>{{ item.name }}</h3>
-              <a class="deal-card__phone" :href="'tel:' + item.phone">
-                <van-icon name="phone-o" size="13" />
-                {{ item.phone }}
-              </a>
-            </div>
-            <button type="button" class="deal-card__link" @click="openLinkDialog(item)">
-              <van-icon name="link-o" size="14" />
-              {{ t('alliance.openLink') }}
-            </button>
-          </div>
-
-          <div class="deal-card__metrics deal-card__metrics--3">
-            <div class="metric">
-              <span>{{ t('alliance.exchangeRate') }}</span>
-              <strong>1万 → 700</strong>
-            </div>
-            <div class="metric metric--hot">
-              <span>{{ t('alliance.profitShare') }}</span>
-              <strong>2000×5</strong>
-            </div>
-            <div class="metric">
-              <span>{{ t('alliance.merchantReceive') }}</span>
-              <strong>8000</strong>
-            </div>
-          </div>
-
-          <div class="deal-card__tip">
-            <van-icon name="info-o" size="14" />
-            {{ t('alliance.feeTip') }}
-          </div>
-
-          <button type="button" class="deal-card__cta deal-card__cta--gold" @click="onExchange(item)">
-            {{ t('alliance.doExchange') }}
-          </button>
-        </article>
-        <p v-if="!profitList.length" class="alliance-empty">{{ t('alliance.empty') }}</p>
-      </section>
-
-      <!-- 私域让利 -->
-      <section v-else class="zone-panel">
-        <article class="activate-card glass">
-          <div class="activate-card__ribbon">{{ t('alliance.activateRibbon') }}</div>
-          <h3>{{ t('alliance.activateTitle') }}</h3>
-          <p class="activate-card__desc">{{ t('alliance.activateDesc') }}</p>
-
-          <div class="activate-card__flow">
-            <div class="flow-node">
-              <span>{{ t('alliance.buyerGet') }}</span>
-              <strong>5万</strong>
-              <em>{{ t('alliance.pendingRelease') }}</em>
-            </div>
-            <div class="flow-arrow" aria-hidden="true">⇄</div>
-            <div class="flow-node flow-node--seller">
-              <span>{{ t('alliance.sellerGet') }}</span>
-              <strong>1万</strong>
-              <em>{{ t('alliance.pendingRelease') }}</em>
-            </div>
-          </div>
-
-          <p class="activate-card__note">{{ t('alliance.activateNote') }}</p>
-          <button type="button" class="deal-card__cta" @click="onActivate">
-            {{ t('alliance.activateBtn') }}
-          </button>
-        </article>
-
-        <article
-          v-for="(item, i) in privateList"
-          :key="item.id"
-          class="product-card glass"
-          :style="{ '--delay': (i + 1) * 40 + 'ms' }"
-        >
-          <div class="product-card__visual">
-            <div class="product-card__icon">
-              <van-icon name="shopping-cart-o" size="28" color="#fff" />
-            </div>
-            <div class="product-card__meta">
-              <h3>{{ item.product }}</h3>
-              <p class="product-card__price">
-                <small>{{ t('alliance.marketPriceLabel') }}</small>
-                <strong>¥{{ item.price }}</strong>
-              </p>
-            </div>
-            <span class="product-card__gift">
-              {{ t('alliance.giftPowerValue', { n: '1万', x: 5 }) }}
-            </span>
-          </div>
-
-          <div class="product-card__form">
-            <van-field v-model="item._address" :label="t('alliance.address')" :placeholder="t('alliance.addressPh')" />
-            <van-field v-model="item._phone" type="tel" :label="t('alliance.phone')" :placeholder="t('alliance.phonePh')" />
-            <van-field
-              v-model="item._transferCode"
-              :label="t('alliance.transferCode')"
-              :placeholder="t('alliance.transferCodePh')"
-            />
-          </div>
-
-          <div class="product-card__foot">
-            <span class="product-card__fee">{{ t('alliance.feeTip') }}</span>
-            <button type="button" class="deal-card__cta deal-card__cta--compact" @click="onSubscribe(item)">
-              {{ t('alliance.subscribe') }}
-            </button>
-          </div>
-        </article>
-        <p v-if="!privateList.length" class="alliance-empty">{{ t('alliance.empty') }}</p>
-      </section>
-    </div>
-
-    <!-- 暂未开放：遮罩挡住交互，背景保留虚化预览 -->
-    <div v-if="!allianceEnabled" class="alliance__closed-mask" role="dialog" aria-modal="true">
-      <div class="alliance__closed-card">
-        <van-icon name="lock" size="28" color="#1a6cb5" />
-        <p class="alliance__closed-title">{{ t('alliance.notOpen') }}</p>
-        <p class="alliance__closed-desc">{{ t('alliance.notOpenHint') }}</p>
-      </div>
-    </div>
-
-    <template v-if="allianceEnabled">
-      <van-dialog
-        v-model:show="showLinkDialog"
-        :title="t('alliance.linkDialogTitle')"
-        show-cancel-button
-        :confirm-button-text="t('alliance.copyLink')"
-        :cancel-button-text="t('alliance.close')"
-        @confirm="copyLink"
-      >
-        <div class="dlg">
-          <p class="dlg__name">{{ linkTarget?.name || linkTarget?.product }}</p>
-          <p class="dlg__link">{{ linkTarget?.url }}</p>
-        </div>
-      </van-dialog>
-
-      <van-dialog
-        v-model:show="showListDialog"
-        :title="t('alliance.listDialogTitle')"
-        show-cancel-button
-        :confirm-button-text="t('alliance.confirmList')"
-        :cancel-button-text="t('alliance.close')"
-        :before-close="beforeCloseList"
-      >
-        <div class="dlg dlg--form">
-          <van-field v-model="listForm.name" :label="t('alliance.fieldName')" :placeholder="t('alliance.fieldNamePh')" />
-          <van-field v-model="listForm.url" :label="t('alliance.fieldUrl')" :placeholder="t('alliance.fieldUrlPh')" />
-          <van-field v-model="listForm.phone" type="tel" :label="t('alliance.fieldPhone')" :placeholder="t('alliance.fieldPhonePh')" />
-          <div class="dlg__zones">
-            <span>{{ t('alliance.fieldZone') }}</span>
-            <div class="dlg__zone-row">
-              <button
-                v-for="z in listZones"
-                :key="z.key"
-                type="button"
-                class="dlg__zone"
-                :class="{ 'is-active': listForm.zone === z.key }"
-                @click="listForm.zone = z.key"
-              >
-                {{ z.label }}
-              </button>
-            </div>
-          </div>
-        </div>
-      </van-dialog>
-    </template>
+    </van-popup>
+    <AllianceChat v-model:show="showChat" :listing-id="chat.listingId" :peer-id="chat.peerId" :user-id="me.userId" :listings="listings" @updated="refreshConversations" @appeal="appeal()" />
   </div>
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue'
+/* global defineOptions */
+/* eslint-disable vue/multi-word-component-names */
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { showToast } from 'vant'
+import { showConfirmDialog, showToast, showImagePreview } from 'vant'
+import AllianceChat from '@/components/AllianceChat.vue'
+import { httpPost } from '@/utils/http'
+import { calcExchangeFee, cancelPrivateDeal, confirmAllianceExchange, confirmPrivateDeal, createAllianceListing, fetchAllianceListings, fetchAllianceMe, fetchConversations, fetchPrivateDeals, offlineAllianceListing, onlineAllianceListing } from '@/utils/allianceApi'
+import { canCancelOrder, errorText, exchangeLimit, exchangeQuote, formatPower, giftError, listingError, orderAction, unreadCount, zoneLimit } from '@/utils/allianceUi.mjs'
 
 defineOptions({ name: 'Alliance' })
-
+const router = useRouter()
 const { t } = useI18n()
-
-/** 联盟功能开关：false 时展示虚化预览 +「暂未开放」，不可操作 */
-const allianceEnabled = false
-
-/** 演示：当前用户算力（后续接接口） */
-const myPower = ref(120000)
-
-const tiers = computed(() => [
-  { key: 'normal', label: t('alliance.tierNormal'), min: 1000, max: 4999, range: '1000～4999' },
-  { key: 'vip', label: t('alliance.tierVip'), min: 5000, max: 9999, range: '5000～9999' },
-  { key: 'star1', label: t('alliance.tierStar1'), min: 10000, max: 49999, range: '1万～4.9万' },
-  { key: 'star2', label: t('alliance.tierStar2'), min: 50000, max: 99999, range: '5万～9.9万' },
-  { key: 'star3', label: t('alliance.tierStar3'), min: 100000, max: Infinity, range: t('alliance.tierStar3Range') },
+// 分区与筛选器都是 computed：语言切换后 label/description 必须立刻跟着换，
+// 写成常量数组会把首帧文案冻结在当时的语言上。
+const zones = computed(() => [
+  { key: 'exchange', icon: 'exchange', label: t('alliance.zoneExchange'), description: t('alliance.zoneExchangeDesc') },
+  { key: 'profit', icon: 'gift-o', label: t('alliance.zoneProfit'), description: t('alliance.zoneProfitDesc') },
+  { key: 'private', icon: 'shop-o', label: t('alliance.zonePrivate'), description: t('alliance.zonePrivateDesc') },
 ])
-
-const myTier = computed(() => {
-  const p = Number(myPower.value) || 0
-  const list = tiers.value
-  for (let i = list.length - 1; i >= 0; i -= 1) {
-    if (p >= list[i].min) return list[i]
-  }
-  return { key: 'none', label: t('alliance.tierNone'), min: 0, max: 999, range: '-' }
-})
-
-const nextTier = computed(() => {
-  const list = tiers.value
-  const idx = list.findIndex((x) => x.key === myTier.value.key)
-  if (idx < 0 || idx >= list.length - 1) return null
-  return list[idx + 1]
-})
-
-const progressPct = computed(() => {
-  const p = Number(myPower.value) || 0
-  const cur = myTier.value
-  const nxt = nextTier.value
-  if (!nxt) return 100
-  const span = Math.max(1, nxt.min - cur.min)
-  const done = Math.min(span, Math.max(0, p - cur.min))
-  return Math.round((done / span) * 100)
-})
-
-function isTierPassed(tier) {
-  return (Number(myPower.value) || 0) >= tier.min
+const orderFilters = computed(() => [
+  { key: 'all', label: t('alliance.filterAll') },
+  { key: 'pending', label: t('alliance.filterPending') },
+  { key: 'done', label: t('alliance.filterDone') },
+])
+const active = ref('exchange'), workspace = ref('market'), orderFilter = ref('all')
+const zone = computed(() => zones.value.find(z => z.key === active.value))
+const me = ref({ userId: '', exchangeLimit: 0, profitLimit: 0, privateLimit: 0 })
+const listings = ref([]), orders = ref([]), conversations = ref([]), gifts = ref([])
+const loading = ref(false), busy = ref(''), loadError = ref(''), giftLoading = ref(false), giftLoadError = ref('')
+const currentListings = computed(() => listings.value.filter(l => l.zone === active.value))
+const currentOrders = computed(() => orders.value.filter(o => o.zone === active.value))
+const visibleOrders = computed(() => currentOrders.value.filter(o => orderFilter.value === 'all' || (orderFilter.value === 'done' ? o.status === 'done' : ['pending_seller', 'pending_buyer'].includes(o.status))))
+const pendingOrders = computed(() => active.value === 'private' ? 0 : currentOrders.value.filter(o => ['pending_seller', 'pending_buyer'].includes(o.status)).length)
+const listed = computed(() => Number(me.value[active.value + 'Listed']) || 0)
+const limit = computed(() => zoneLimit(me.value, active.value))
+const canCreate = computed(() => listed.value < limit.value)
+const mine = item => String(item.ownerId) === String(me.value.userId)
+// status 由后端返回；老数据或本地 mock 缺失 status 时按在售处理。
+const isOffline = item => Number(item.status) === 0
+const listingName = id => listings.value.find(l => String(l.id) === String(id))?.name || t('alliance.listingFallback', { id })
+const statusText = s => {
+  const key = { pending_seller: 'alliance.statusPendingSeller', pending_buyer: 'alliance.statusPendingBuyer', done: 'alliance.statusDone', cancelled: 'alliance.statusCancelled' }[s]
+  // 未知状态原样透出，比误报成「已取消」安全。
+  return key ? t(key) : s
 }
-
-const canList = computed(() => myTier.value.key === 'star3')
-
-const tabs = computed(() => [
-  { key: 'exchange', label: t('alliance.tabExchange'), icon: 'exchange' },
-  { key: 'profit', label: t('alliance.tabProfit'), icon: 'gift-o' },
-  { key: 'private', label: t('alliance.tabPrivate'), icon: 'shop-o' },
-])
-
-const activeTab = ref('exchange')
-
-const exchangeList = ref([
-  {
-    id: 'ex1',
-    name: '供应链兑换点',
-    url: 'https://example.com/exchange/1',
-    phone: '13564347668',
-  },
-  {
-    id: 'ex2',
-    name: '联盟积分站',
-    url: 'https://example.com/exchange/2',
-    phone: '13800138000',
-  },
-])
-
-const profitList = ref([
-  {
-    id: 'pf1',
-    name: '让利兑换商A',
-    url: 'https://example.com/profit/1',
-    phone: '13564347668',
-  },
-])
-
-const privateList = ref([
-  {
-    id: 'pv1',
-    product: '茶叶',
-    price: 1000,
-    url: 'https://example.com/private/tea',
-    _address: '',
-    _phone: '',
-    _transferCode: '',
-  },
-])
-
-const myListingsCount = ref(1)
-
-const showLinkDialog = ref(false)
-const linkTarget = ref(null)
-
-function openLinkDialog(item) {
-  linkTarget.value = item
-  showLinkDialog.value = true
+const unwrap = res => { if (res?.code !== 0) throw new Error(res?.message || t('alliance.toastActionFailed')); return res.data }
+const fail = e => showToast(e?.message || t('alliance.toastActionFailed'))
+function changeZone(key) { active.value = key; workspace.value = 'market'; orderFilter.value = 'all' }
+const failedImages = reactive(new Set())
+function imageFailed(url) { failedImages.add(url) }
+const showLink = ref(false), linkTarget = ref(null)
+// 封面/图标直接跳商家填的平台链接：买家点图就该到目的地，不再弹「复制链接」多一步。
+// 私域没有外链，退化成看大图。noopener 防止目标页拿到本页 window 引用。
+function openTarget(item) {
+  if (item.zone === 'private') { if (item.image) showImagePreview([item.image]); return }
+  const url = String(item.url || '').trim()
+  if (!url) { showToast(t('alliance.toastNoLink')); return }
+  window.open(url, '_blank', 'noopener,noreferrer')
 }
-
-async function copyLink() {
-  const url = linkTarget.value?.url
-  if (!url) return
+async function copyLink() { if (!linkTarget.value?.url) return; try { await navigator.clipboard.writeText(linkTarget.value.url); showToast(t('alliance.copied')) } catch { showToast(t('alliance.toastCopyFailed')) } }
+async function loadGifts() {
+  if (giftLoading.value) return
+  giftLoading.value = true; giftLoadError.value = ''
+  // '赠送激活:' 是后端 powerLog 的 model 过滤值（数据协议），不是 UI 文案，不能翻译。
+  try { const data = unwrap(await httpPost('/api/powerLog/list', { model: '赠送激活:', page: 1, page_size: 100 })); gifts.value = data?.items || [] } catch (e) { giftLoadError.value = e?.message || t('alliance.toastRecordsFailed') } finally { giftLoading.value = false }
+}
+async function refreshConversations() { try { conversations.value = unwrap(await fetchConversations()) || [] } catch { /* Chat owns its error state. */ } }
+async function load() {
+  if (loading.value) return
+  loading.value = true; loadError.value = ''
+  try { const results = await Promise.all([fetchAllianceMe(), fetchAllianceListings(), fetchPrivateDeals()]); const [m, l, o] = results.map(unwrap); me.value = m; listings.value = l || []; orders.value = o || []; await refreshConversations() } catch (e) { loadError.value = e?.message || t('alliance.toastLoadFailed') } finally { loading.value = false }
+}
+onMounted(() => { load(); loadGifts(); startNoticePolling() })
+// 兑换走「先报价、再确认」两步：弹层里输入算力，实时算出积分与服务费，
+// 超限时按钮直接禁用，用户不用先提交再被拒。
+const showExchange = ref(false), exchangeTarget = ref(null), exchangePower = ref('')
+const exchangeLimitOf = computed(() => exchangeLimit(exchangeTarget.value))
+const exchangeQuoteOf = computed(() => exchangeQuote(exchangeTarget.value, exchangePower.value))
+function openExchange(item) {
+  if (busy.value) return
+  exchangeTarget.value = item
+  // 默认填最低限额，用户一进来就看到一个合法报价，不用猜该输多少。
+  exchangePower.value = String(exchangeLimit(item).min || '')
+  showExchange.value = true
+}
+async function submitExchange() {
+  const item = exchangeTarget.value
+  if (busy.value || !item || exchangeQuoteOf.value.error) return
+  busy.value = 'purchase:' + item.id
   try {
-    await navigator.clipboard.writeText(url)
-    showToast(t('alliance.copied'))
-  } catch {
-    showToast(url)
+    const data = unwrap(await confirmAllianceExchange({ listingId: item.id, zone: item.zone, power: Number(exchangePower.value) }))
+    showExchange.value = false
+    showToast(data.message)
+    workspace.value = 'orders'
+    await load()
+  } catch (e) {
+    // 服务端可能刚被商家改了限额，用它返回的原因覆盖本地报价提示。
+    fail(e)
+  } finally {
+    busy.value = ''
   }
 }
-
-function onExchange() {
-  showToast(t('alliance.uiOnly'))
-}
-
-function onActivate() {
-  showToast(t('alliance.uiOnly'))
-}
-
-function onSubscribe(item) {
-  if (!item._address?.trim() || !item._phone?.trim()) {
-    showToast(t('alliance.needAddressPhone'))
-    return
+async function toggleOffline(item) {
+  if (busy.value) return
+  const offline = !isOffline(item)
+  busy.value = 'status:' + item.id
+  try {
+    await showConfirmDialog({ zIndex: 6005, title: offline ? t('alliance.confirmOfflineTitle') : t('alliance.confirmOnlineTitle'), message: offline ? t('alliance.confirmOfflineBody') : t('alliance.confirmOnlineBody'), confirmButtonText: offline ? t('alliance.offline') : t('alliance.online'), confirmButtonColor: '#2456a6' })
+    const data = unwrap(await (offline ? offlineAllianceListing(item.id) : onlineAllianceListing(item.id)))
+    await load()
+    if (offline) showToast(data.pendingDeals ? t('alliance.toastOfflinePending', { n: data.pendingDeals }) : t('alliance.toastOfflineDone'))
+    else showToast(t('alliance.toastOnlineDone'))
+  } catch (e) {
+    if (e !== 'cancel' && e !== 'close') fail(e)
+  } finally {
+    busy.value = ''
   }
-  if (!item._transferCode?.trim()) {
-    showToast(t('alliance.needTransferCode'))
-    return
-  }
-  showToast(t('alliance.uiOnly'))
 }
-
-const showListDialog = ref(false)
-const listForm = reactive({
-  name: '',
-  url: '',
-  phone: '',
-  zone: 'exchange',
+async function cancelOrder(order) {
+  if (busy.value) return
+  busy.value = 'cancel:' + order.id
+  try {
+    await showConfirmDialog({ zIndex: 6005, title: t('alliance.confirmCancelTitle'), message: t('alliance.confirmCancelBody'), confirmButtonColor: '#2456a6' })
+    const data = unwrap(await cancelPrivateDeal(order.id))
+    showToast(data.message)
+    await load()
+  } catch (e) {
+    if (e !== 'cancel' && e !== 'close') fail(e)
+  } finally {
+    busy.value = ''
+  }
+}
+async function confirmOrder(order) {
+  if (busy.value) return
+  busy.value = 'order:' + order.id
+  const seller = String(order.sellerId) === String(me.value.userId)
+  try { await showConfirmDialog({ zIndex: 6005, title: seller ? t('alliance.confirmSendTitle') : t('alliance.confirmReceiveTitle'), message: seller ? t('alliance.confirmSendBody') : t('alliance.confirmReceiveBody'), confirmButtonColor: '#2456a6' }); const data = unwrap(await confirmPrivateDeal(order.id)); showToast(data.message); await load() } catch (e) { if (e !== 'cancel' && e !== 'close') fail(e) } finally { busy.value = '' }
+}
+async function appeal(order) { try { const content = order ? t('alliance.appealOrder', { id: order.id, remark: order.remark || '' }) : t('alliance.appealGeneral'); unwrap(await httpPost('/api/cs/send', { content, msg_type: 'text' })); showChat.value = false; router.push('/mobile/contact') } catch (e) { fail(e) } }
+const showEdit = ref(false), uploading = ref(false), saving = ref(false), formError = ref(null)
+const form = reactive({})
+// 商家输入「支付算力 / 兑换积分」时实时换算成单价，让他一眼看到买家会看到什么比例。
+const ratioPreview = computed(() => {
+  const pay = Number(form.payPower)
+  const amount = Number(form.productAmount)
+  if (!(pay > 0) || !(amount > 0)) return ''
+  return t('alliance.ratePreview', { pay: formatPower(pay), amount: formatPower(amount), ratio: Math.round((amount / pay) * 1e6) / 1e6 })
 })
-
-const listZones = computed(() => [
-  { key: 'exchange', label: t('alliance.tabExchange') },
-  { key: 'profit', label: t('alliance.tabProfit') },
-  { key: 'private', label: t('alliance.tabPrivate') },
-])
-
-function openListDialog() {
-  if (!canList.value) {
-    showToast(t('alliance.listLocked'))
-    return
-  }
-  if (myListingsCount.value >= 3) {
-    showToast(t('alliance.listLimit'))
-    return
-  }
-  listForm.name = ''
-  listForm.url = ''
-  listForm.phone = ''
-  listForm.zone = activeTab.value === 'private' ? 'private' : activeTab.value
-  showListDialog.value = true
+function edit(item) { Object.assign(form, { id: '', name: '', url: '', phone: '', image: '', price: 0, payPower: 10000, productAmount: 700, minPower: 1000, maxPower: 100000, profitPower: 0 }, item || {}); formError.value = null; showEdit.value = true }
+async function uploadImage(file) {
+  if (!file.file?.type?.startsWith('image/')) return showToast(t('alliance.toastImageType'))
+  if (file.file.size > 8 * 1024 * 1024) return showToast(t('alliance.toastImageSize'))
+  uploading.value = true
+  try { const data = new FormData(); data.append('file', file.file); const result = unwrap(await httpPost('/api/upload', data)); if (!result?.url) throw new Error(t('alliance.toastUploadFailed')); form.image = result.url } catch (e) { fail(e) } finally { uploading.value = false }
 }
-
-function beforeCloseList(action) {
-  if (action !== 'confirm') return true
-  if (!listForm.name.trim() || !listForm.url.trim() || !listForm.phone.trim()) {
-    showToast(t('alliance.listFormRequired'))
-    return false
-  }
-  if (myListingsCount.value >= 3) {
-    showToast(t('alliance.listLimit'))
-    return false
-  }
-  myListingsCount.value += 1
-  const row = {
-    id: 'mine-' + Date.now(),
-    name: listForm.name.trim(),
-    product: listForm.name.trim(),
-    price: 1000,
-    url: listForm.url.trim(),
-    phone: listForm.phone.trim(),
-    _address: '',
-    _phone: '',
-    _transferCode: '',
-  }
-  if (listForm.zone === 'profit') profitList.value.unshift(row)
-  else if (listForm.zone === 'private') privateList.value.unshift(row)
-  else exchangeList.value.unshift(row)
-  activeTab.value = listForm.zone
-  showToast(t('alliance.listSuccess'))
-  return true
+async function saveListing() {
+  if (uploading.value || saving.value) return
+  const body = { ...form, name: String(form.name || '').trim(), zone: active.value, price: Number(form.price), payPower: Number(form.payPower), productAmount: Number(form.productAmount), minPower: Number(form.minPower), maxPower: Number(form.maxPower), profitPower: Number(form.profitPower) }
+  formError.value = listingError(body); if (formError.value) return
+  saving.value = true
+  try { unwrap(await createAllianceListing(body)); showEdit.value = false; await load(); showToast(t('alliance.toastSaved')) } catch (e) { formError.value = e?.message ? { message: e.message } : { code: 'amountInvalid' } } finally { saving.value = false }
 }
-
-function formatNum(n) {
-  const v = Number(n) || 0
-  return v.toLocaleString('zh-CN')
+const showGift = ref(false), giftProduct = ref(null), gifting = ref(false), giftFormError = ref(null)
+const gift = reactive({ code: '', power: '', password: '' })
+function report(item) { giftProduct.value = item; Object.assign(gift, { code: '', power: '', password: '' }); giftFormError.value = null; showGift.value = true }
+function closeGift() { showGift.value = false; gift.password = '' }
+watch(showGift, visible => { if (!visible) gift.password = '' })
+async function submitGift() {
+  if (gifting.value) return
+  giftFormError.value = giftError(gift); if (giftFormError.value) return
+  gifting.value = true
+  try { unwrap(await httpPost('/api/payment/confirmJihuoGift', { code: gift.code.trim(), power: Number(gift.power), password: gift.password })); closeGift(); showToast(t('alliance.toastGiftOk')); workspace.value = 'orders'; await loadGifts() } catch (e) { giftFormError.value = e?.message ? { message: e.message } : { code: 'powerInvalid' } } finally { gifting.value = false }
 }
+const showChat = ref(false), chat = reactive({ listingId: '', peerId: '' })
+// 买家：对方唯一（商品商家），直接进会话。
+function openChat(listingId, peerId) { Object.assign(chat, { listingId: String(listingId), peerId: String(peerId) }); showChat.value = true }
+// 商家：同一商品下可能有多位买家咨询，进去是「这件商品的咨询列表」。
+function openInquiries(item) { Object.assign(chat, { listingId: String(item.id), peerId: '' }); showChat.value = true }
+// 商家卡片上显示该商品已有的咨询人数（会话键是「商品+对方」，按人去重）。
+const inquiryCount = item => new Set(conversations.value.filter(c => String(c.listingId) === String(item.id)).map(c => String(c.peerId))).size
+function openInbox() { Object.assign(chat, { listingId: '', peerId: '' }); showChat.value = true }
+
+// 未读提醒：后端按 (商品, 对方) 下发 unread，前端只做聚合与展示，不自己维护已读状态。
+const unreadOf = id => unreadCount(conversations.value, id)
+const unreadLabel = n => (n > 99 ? '99+' : n)
+const totalUnread = computed(() => unreadCount(conversations.value))
+
+// 新消息靠轮询会话列表发现：页面不可见时跳过请求，聊天窗打开时也跳过
+// （聊天窗自己有 3 秒拉取，且读取即已读，父层再刷会白跑一趟）。
+let noticeTimer
+function startNoticePolling() {
+  noticeTimer = setInterval(() => {
+    if (document.visibilityState !== 'visible' || showChat.value) return
+    refreshConversations()
+  }, 8000)
+}
+onUnmounted(() => clearInterval(noticeTimer))
 </script>
 
-<style scoped lang="stylus">
-.alliance
-  position relative
-  z-index 1
-  min-height 100%
-  overflow-x hidden
-  overflow-y auto
-  -webkit-overflow-scrolling touch
-  color #0f2744
-
-.alliance__layout
-  max-width 480px
-  margin 0 auto
-  padding 14px 14px calc(78px + env(safe-area-inset-bottom, 0px))
-  display flex
-  flex-direction column
-  gap 12px
-  box-sizing border-box
-
-  &--locked
-    filter blur(7px)
-    user-select none
-    pointer-events none
-    transform scale(1.01)
-
-.alliance__closed-mask
-  position absolute
-  inset 0
-  z-index 20
-  display flex
-  align-items center
-  justify-content center
-  padding 24px 20px calc(90px + env(safe-area-inset-bottom, 0px))
-  box-sizing border-box
-  background rgba(184, 227, 255, 0.28)
-  backdrop-filter blur(2px)
-  -webkit-backdrop-filter blur(2px)
-  pointer-events auto
-  touch-action none
-
-.alliance__closed-card
-  width 100%
-  max-width 280px
-  padding 28px 22px 24px
-  text-align center
-  border-radius 20px
-  background rgba(255, 255, 255, 0.92)
-  border 1px solid rgba(255, 255, 255, 0.95)
-  box-shadow 0 16px 40px rgba(15, 39, 68, 0.16)
-
-.alliance__closed-title
-  margin 14px 0 0
-  font-size 18px
-  font-weight 700
-  color #0f2744
-  letter-spacing 0.04em
-
-.alliance__closed-desc
-  margin 8px 0 0
-  font-size 13px
-  line-height 1.5
-  color rgba(15, 39, 68, 0.55)
-
-.glass
-  background rgba(255, 255, 255, 0.96)
-  border 1px solid rgba(255, 255, 255, 0.9)
-  border-radius 20px
-  box-shadow 0 10px 28px rgba(15, 39, 68, 0.08), 0 2px 8px rgba(15, 39, 68, 0.04)
-  backdrop-filter blur(12px)
-
-/* —— 会员卡 —— */
-.member-card
-  position relative
-  overflow hidden
-  border-radius 22px
-  padding 18px 16px 16px
-  color #fff
-  background linear-gradient(145deg, #0b1f3a 0%, #163a66 48%, #1f57a8 100%)
-  box-shadow 0 16px 36px rgba(11, 31, 58, 0.35)
-  animation alliance-rise 0.45s ease both
-
-  &--star3
-    background linear-gradient(145deg, #1a1208 0%, #3d2a12 40%, #8a6a2f 78%, #c9a227 100%)
-  &--star2
-    background linear-gradient(145deg, #1a1030 0%, #2f1f5a 50%, #5b3fa0 100%)
-  &--star1
-    background linear-gradient(145deg, #0c2a3a 0%, #14506a 50%, #1f8aaa 100%)
-  &--vip
-    background linear-gradient(145deg, #2a1a08 0%, #7a4b12 55%, #d4a017 100%)
-
-.member-card__shine
-  position absolute
-  inset -40% -20% auto
-  height 70%
-  background linear-gradient(120deg, transparent 20%, rgba(255,255,255,0.18) 48%, transparent 72%)
-  transform rotate(-8deg)
-  animation alliance-shine 5.5s ease-in-out infinite
-  pointer-events none
-
-.member-card__orb
-  position absolute
-  border-radius 50%
-  filter blur(2px)
-  pointer-events none
-  &--a
-    width 120px
-    height 120px
-    right -30px
-    top -40px
-    background radial-gradient(circle, rgba(79,172,254,0.45), transparent 70%)
-  &--b
-    width 90px
-    height 90px
-    left -20px
-    bottom -30px
-    background radial-gradient(circle, rgba(67,233,123,0.28), transparent 70%)
-
-.member-card__top
-  position relative
-  z-index 1
-  display flex
-  align-items flex-start
-  justify-content space-between
-  gap 10px
-  margin-bottom 18px
-
-.member-card__brand
-  display flex
-  align-items center
-  gap 10px
-  h1
-    margin 0
-    font-size 20px
-    font-weight 800
-    letter-spacing 0.03em
-  p
-    margin 4px 0 0
-    font-size 11px
-    opacity 0.78
-
-.member-card__flag
-  width 40px
-  height 40px
-  border-radius 12px
-  display flex
-  align-items center
-  justify-content center
-  font-size 12px
-  font-weight 900
-  letter-spacing 0.06em
-  background rgba(255,255,255,0.16)
-  border 1px solid rgba(255,255,255,0.28)
-  box-shadow inset 0 1px 0 rgba(255,255,255,0.25)
-
-.member-card__badge
-  display inline-flex
-  align-items center
-  gap 5px
-  padding 6px 10px
-  border-radius 999px
-  background rgba(255,255,255,0.14)
-  border 1px solid rgba(255,255,255,0.22)
-  font-size 12px
-  font-weight 700
-  backdrop-filter blur(8px)
-
-.member-card__power
-  position relative
-  z-index 1
-  margin-bottom 14px
-
-.member-card__power-label
-  font-size 11px
-  opacity 0.72
-  letter-spacing 0.08em
-
-.member-card__power-row
-  display flex
-  align-items baseline
-  gap 6px
-  margin-top 4px
-  strong
-    font-size 34px
-    font-weight 800
-    letter-spacing 0.01em
-    line-height 1
-  em
-    font-style normal
-    font-size 13px
-    opacity 0.8
-
-.member-card__progress
-  position relative
-  z-index 1
-  padding-top 4px
-
-.member-card__progress-head
-  display flex
-  justify-content space-between
-  gap 8px
-  font-size 11px
-  opacity 0.85
-  margin-bottom 8px
-
-.member-card__bar
-  height 7px
-  border-radius 999px
-  background rgba(255,255,255,0.18)
-  overflow hidden
-  i
-    display block
-    height 100%
-    border-radius inherit
-    background linear-gradient(90deg, #7dd3fc, #fff, #fde68a)
-    box-shadow 0 0 12px rgba(255,255,255,0.45)
-    transition width 0.5s ease
-
-.member-card__gap
-  margin 8px 0 0
-  font-size 11px
-  opacity 0.78
-
-/* —— 等级阶梯 —— */
-.tier-rail
-  padding 14px 12px 12px
-  animation alliance-rise 0.5s ease 0.05s both
-
-.section-head
-  padding 0 4px 10px
-
-.section-kicker
-  display block
-  font-size 10px
-  font-weight 800
-  letter-spacing 0.16em
-  color #4facfe
-  margin-bottom 2px
-
-.section-head h2
-  margin 0
-  font-size 16px
-  font-weight 800
-  color #0f2744
-
-.tier-rail__scroll
-  display flex
-  gap 8px
-  overflow-x auto
-  padding-bottom 4px
-  -webkit-overflow-scrolling touch
-  scrollbar-width none
-  &::-webkit-scrollbar
-    display none
-
-.tier-chip
-  flex 0 0 auto
-  width 108px
-  margin 0
-  padding 12px 10px
-  border none
-  border-radius 14px
-  background #f4f7fb
-  border 1px solid transparent
-  text-align left
-  cursor default
-  transition transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease
-  &.is-passed
-    background linear-gradient(180deg, #eef6ff, #f8fbff)
-    border-color rgba(47, 107, 255, 0.18)
-  &.is-active
-    transform translateY(-2px)
-    border-color rgba(47, 107, 255, 0.45)
-    box-shadow 0 10px 20px rgba(47, 107, 255, 0.16)
-    background #fff
-
-.tier-chip__idx
-  display inline-flex
-  width 20px
-  height 20px
-  align-items center
-  justify-content center
-  border-radius 50%
-  font-size 10px
-  font-weight 800
-  color #fff
-  background #94a3b8
-  margin-bottom 8px
-
-.tier-chip.is-active .tier-chip__idx,
-.tier-chip.is-passed .tier-chip__idx
-  background linear-gradient(135deg, #2f6bff, #4facfe)
-
-.tier-chip--star3.is-active .tier-chip__idx
-  background linear-gradient(135deg, #b45309, #f59e0b)
-
-.tier-chip__name
-  display block
-  font-size 12px
-  font-weight 800
-  color #0f2744
-  margin-bottom 4px
-
-.tier-chip__range
-  display block
-  font-size 10px
-  color rgba(15, 39, 68, 0.5)
-  line-height 1.3
-
-/* —— 分区 Tab —— */
-.zone-tabs
-  display flex
-  padding 4px
-  position relative
-  gap 0
-  animation alliance-rise 0.5s ease 0.1s both
-
-  &:before
-    content ''
-    position absolute
-    width calc(33.333% - 4px)
-    height calc(100% - 8px)
-    top 4px
-    left 4px
-    border-radius 14px
-    background #0f172a
-    box-shadow 0 8px 18px rgba(15, 23, 42, 0.28)
-    transition transform 0.28s cubic-bezier(0.4, 0, 0.2, 1)
-    z-index 0
-
-  &[data-active="profit"]:before
-    transform translateX(100%)
-  &[data-active="private"]:before
-    transform translateX(200%)
-
-.zone-tabs__item
-  flex 1
-  position relative
-  z-index 1
-  margin 0
-  padding 11px 4px
-  border none
-  background transparent
-  display flex
-  flex-direction column
-  align-items center
-  gap 3px
-  font-size 12px
-  font-weight 700
-  color #7b8794
-  cursor pointer
-  -webkit-tap-highlight-color transparent
-  transition color 0.2s ease
-  &.active
-    color #fff
-
-/* —— 规则条 —— */
-.rule-bar
-  display flex
-  align-items center
-  gap 10px
-  padding 12px
-  animation alliance-rise 0.5s ease 0.12s both
-
-.rule-bar__icon
-  flex-shrink 0
-  width 40px
-  height 40px
-  border-radius 12px
-  display flex
-  align-items center
-  justify-content center
-  background linear-gradient(145deg, #2f6bff, #1f57e8)
-  box-shadow 0 8px 16px rgba(47, 107, 255, 0.28)
-
-.rule-bar__body
-  flex 1
-  min-width 0
-  strong
-    display block
-    font-size 13px
-    margin-bottom 2px
-  p
-    margin 0
-    font-size 11px
-    color rgba(15, 39, 68, 0.58)
-    line-height 1.4
-
-.rule-bar__fee
-  display inline-block
-  margin-top 4px
-  font-size 11px
-  font-weight 700
-  color #2f6bff
-
-.rule-bar__cta
-  flex-shrink 0
-  margin 0
-  padding 10px 12px
-  border none
-  border-radius 12px
-  background linear-gradient(160deg, #5b8cff, #2f6bff)
-  color #fff
-  font-size 12px
-  font-weight 800
-  display flex
-  flex-direction column
-  align-items center
-  gap 2px
-  box-shadow 0 8px 16px rgba(47, 107, 255, 0.28)
-  cursor pointer
-  small
-    font-size 10px
-    opacity 0.85
-    font-weight 600
-
-.rule-bar__lock
-  flex-shrink 0
-  max-width 88px
-  display flex
-  flex-direction column
-  align-items center
-  gap 4px
-  font-size 10px
-  font-weight 700
-  color #c2410c
-  text-align center
-  line-height 1.25
-
-/* —— 列表区 —— */
-.zone-panel
-  display flex
-  flex-direction column
-  gap 12px
-
-.deal-card
-  position relative
-  overflow hidden
-  padding 14px 14px 14px 16px
-  animation alliance-rise 0.45s ease var(--delay, 0ms) both
-
-.deal-card__accent
-  position absolute
-  left 0
-  top 0
-  bottom 0
-  width 4px
-  &--blue
-    background linear-gradient(180deg, #4facfe, #2f6bff)
-  &--gold
-    background linear-gradient(180deg, #fbbf24, #d97706)
-
-.deal-card__head
-  display flex
-  align-items center
-  gap 10px
-  margin-bottom 12px
-
-.deal-card__avatar
-  flex-shrink 0
-  width 44px
-  height 44px
-  border-radius 14px
-  display flex
-  align-items center
-  justify-content center
-  &--ex
-    background linear-gradient(145deg, #2f6bff, #4facfe)
-    box-shadow 0 8px 16px rgba(47, 107, 255, 0.28)
-  &--pf
-    background linear-gradient(145deg, #d97706, #fbbf24)
-    box-shadow 0 8px 16px rgba(217, 119, 6, 0.28)
-
-.deal-card__title
-  flex 1
-  min-width 0
-  h3
-    margin 0 0 4px
-    font-size 15px
-    font-weight 800
-    color #0f2744
-    white-space nowrap
-    overflow hidden
-    text-overflow ellipsis
-
-.deal-card__phone
-  display inline-flex
-  align-items center
-  gap 3px
-  font-size 12px
-  color #2f6bff
-  text-decoration none
-  font-weight 600
-
-.deal-card__link
-  flex-shrink 0
-  margin 0
-  padding 7px 10px
-  border none
-  border-radius 10px
-  background rgba(47, 107, 255, 0.08)
-  color #2f6bff
-  font-size 12px
-  font-weight 700
-  display inline-flex
-  align-items center
-  gap 3px
-  cursor pointer
-
-.deal-card__metrics
-  display grid
-  grid-template-columns 1fr 1fr
-  gap 8px
-  margin-bottom 12px
-  &--3
-    grid-template-columns repeat(3, 1fr)
-
-.metric
-  padding 10px 8px
-  border-radius 12px
-  background linear-gradient(180deg, #f5f8fc, #eef3f9)
-  text-align center
-  span
-    display block
-    font-size 10px
-    color rgba(15, 39, 68, 0.5)
-    margin-bottom 4px
-  strong
-    display block
-    font-size 14px
-    font-weight 800
-    color #0f2744
-    line-height 1.2
-  em
-    display block
-    margin-top 2px
-    font-style normal
-    font-size 10px
-    color rgba(15, 39, 68, 0.45)
-  &--hot
-    background linear-gradient(180deg, #fff7ed, #ffedd5)
-    strong
-      color #c2410c
-
-.deal-card__tip
-  display flex
-  align-items center
-  gap 5px
-  margin 0 0 12px
-  font-size 11px
-  color rgba(15, 39, 68, 0.55)
-
-.deal-card__cta
-  width 100%
-  margin 0
-  padding 12px 14px
-  border none
-  border-radius 14px
-  background linear-gradient(160deg, #5b8cff 0%, #2f6bff 55%, #1f57e8 100%)
-  color #fff
-  font-size 14px
-  font-weight 800
-  letter-spacing 0.02em
-  box-shadow 0 10px 20px rgba(47, 107, 255, 0.3)
-  cursor pointer
-  -webkit-tap-highlight-color transparent
-  transition transform 0.15s ease
-  &:active
-    transform scale(0.985)
-  &--gold
-    background linear-gradient(160deg, #fbbf24, #d97706)
-    box-shadow 0 10px 20px rgba(217, 119, 6, 0.28)
-  &--compact
-    width auto
-    padding 10px 18px
-    font-size 13px
-
-/* —— 激活卡 —— */
-.activate-card
-  position relative
-  overflow hidden
-  padding 16px
-  animation alliance-rise 0.45s ease both
-
-.activate-card__ribbon
-  position absolute
-  top 12px
-  right -28px
-  width 120px
-  padding 4px 0
-  text-align center
-  font-size 10px
-  font-weight 800
-  color #fff
-  background linear-gradient(90deg, #ef4444, #f97316)
-  transform rotate(35deg)
-  box-shadow 0 4px 10px rgba(239, 68, 68, 0.3)
-
-.activate-card h3
-  margin 0 0 8px
-  font-size 16px
-  font-weight 800
-  padding-right 48px
-
-.activate-card__desc
-  margin 0 0 14px
-  font-size 12px
-  line-height 1.55
-  color rgba(15, 39, 68, 0.68)
-
-.activate-card__flow
-  display flex
-  align-items stretch
-  gap 8px
-  margin-bottom 12px
-
-.flow-node
-  flex 1
-  padding 12px 8px
-  border-radius 14px
-  background linear-gradient(180deg, #eff6ff, #f8fbff)
-  text-align center
-  span
-    display block
-    font-size 11px
-    color rgba(15, 39, 68, 0.55)
-  strong
-    display block
-    margin 6px 0 2px
-    font-size 20px
-    font-weight 800
-    color #2f6bff
-  em
-    font-style normal
-    font-size 10px
-    color rgba(15, 39, 68, 0.45)
-  &--seller
-    background linear-gradient(180deg, #fff7ed, #fffbeb)
-    strong
-      color #d97706
-
-.flow-arrow
-  align-self center
-  font-size 16px
-  color rgba(15, 39, 68, 0.35)
-  font-weight 700
-
-.activate-card__note
-  margin 0 0 14px
-  font-size 11px
-  line-height 1.55
-  color rgba(15, 39, 68, 0.55)
-
-/* —— 私域商品 —— */
-.product-card
-  padding 14px
-  animation alliance-rise 0.45s ease var(--delay, 0ms) both
-
-.product-card__visual
-  display flex
-  align-items center
-  gap 12px
-  margin-bottom 12px
-
-.product-card__icon
-  width 52px
-  height 52px
-  border-radius 16px
-  display flex
-  align-items center
-  justify-content center
-  background linear-gradient(145deg, #0f2744, #2f6bff)
-  box-shadow 0 10px 20px rgba(15, 39, 68, 0.22)
-
-.product-card__meta
-  flex 1
-  min-width 0
-  h3
-    margin 0 0 4px
-    font-size 16px
-    font-weight 800
-
-.product-card__price
-  margin 0
-  display flex
-  align-items baseline
-  gap 6px
-  small
-    font-size 11px
-    color rgba(15, 39, 68, 0.5)
-  strong
-    font-size 20px
-    color #ef4444
-    font-weight 800
-
-.product-card__gift
-  flex-shrink 0
-  max-width 78px
-  padding 6px 8px
-  border-radius 10px
-  background #ecfdf5
-  color #047857
-  font-size 10px
-  font-weight 800
-  line-height 1.3
-  text-align center
-
-.product-card__form
-  margin-bottom 12px
-  border-radius 14px
-  overflow hidden
-  background #f5f8fc
-  :deep(.van-cell)
-    background transparent
-    padding 10px 12px
-  :deep(.van-field__label)
-    width 72px
-    color rgba(15, 39, 68, 0.55)
-
-.product-card__foot
-  display flex
-  align-items center
-  justify-content space-between
-  gap 10px
-
-.product-card__fee
-  font-size 11px
-  color rgba(15, 39, 68, 0.5)
-  font-weight 600
-
-.alliance-empty
-  margin 28px 0
-  text-align center
-  font-size 13px
-  color rgba(15, 39, 68, 0.4)
-
-.dlg
-  padding 8px 16px 16px
-  &--form
-    padding 4px 0 8px
-
-.dlg__name
-  margin 0 0 8px
-  font-size 14px
-  font-weight 700
-
-.dlg__link
-  margin 0
-  padding 10px 12px
-  border-radius 10px
-  background #f5f8fc
-  font-size 12px
-  word-break break-all
-  color #2f6bff
-
-.dlg__zones
-  padding 8px 16px 4px
-  span
-    display block
-    margin-bottom 8px
-    font-size 13px
-    color rgba(15, 39, 68, 0.55)
-
-.dlg__zone-row
-  display flex
-  flex-wrap wrap
-  gap 8px
-
-.dlg__zone
-  margin 0
-  padding 8px 10px
-  border 1px solid #ebedf0
-  border-radius 8px
-  background #fff
-  font-size 12px
-  color #646566
-  cursor pointer
-  &.is-active
-    border-color #2f6bff
-    color #2f6bff
-    background rgba(47, 107, 255, 0.08)
-
-@keyframes alliance-rise
-  from
-    opacity 0
-    transform translateY(12px)
-  to
-    opacity 1
-    transform translateY(0)
-
-@keyframes alliance-shine
-  0%, 100%
-    transform translateX(-10%) rotate(-8deg)
-  50%
-    transform translateX(18%) rotate(-8deg)
-
-@media (prefers-reduced-motion: reduce)
-  .member-card,
-  .tier-rail,
-  .zone-tabs,
-  .rule-bar,
-  .deal-card,
-  .activate-card,
-  .product-card
-    animation none
-  .member-card__shine
-    animation none
+<style scoped>
+.alliance { --brand: #2456a6; --ink: #192b43; --muted: #78869a; --line: #e7ecf2; --van-primary-color: #2456a6; height: 100%; overflow-y: auto; background: #f4f6f9; color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif; }
+* { box-sizing: border-box; }button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }button:disabled { cursor: default; opacity: .5; }button:focus-visible { outline: 3px solid #8bb7ff; outline-offset: 3px; }button, a { touch-action: manipulation; }.alliance-header { background: #142d50; color: white; padding: 24px max(20px, calc((100% - 920px)/2)) 26px; }.header-top, .brand, .trust-line, .section-heading, .merchant-heading, .merchant-actions, .order-top, .sheet-heading { display: flex; align-items: center; }.header-top { justify-content: space-between; }.brand { gap: 10px; }.brand-mark { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid #ffffff38; border-radius: 12px; font-size: 23px; }.eyebrow { display: block; color: #8fa8c9; font-size: 9px; letter-spacing: 1.7px; font-weight: 600; }h1 { font-size: 21px; margin: 3px 0 0; letter-spacing: 2px; }.icon-button { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; padding: 0; border: 1px solid var(--line, #e7ecf2); border-radius: 12px; background: white; color: #536b8c; font-size: 20px; }.header-top > .icon-button { background: #ffffff10; border-color: #ffffff22; color: white; }.hero-copy { margin-top: 26px; }.hero-copy h2 { font-size: clamp(20px, 4vw, 27px); font-weight: 600; letter-spacing: .4px; margin: 0 0 10px; }.hero-copy p { font-size: 12px; color: #aebed2; margin: 0; line-height: 1.7; }.trust-line { gap: 22px; margin-top: 24px; color: #ccdaec; font-size: 11px; }.trust-line span { display: flex; gap: 5px; align-items: center; }.trust-line .van-icon { font-size: 14px; }
+.navigation-wrap { position: sticky; top: 0; z-index: 6; padding: 8px 12px; background: #f4f6f9f5; backdrop-filter: blur(12px); }.zone-nav { max-width: 920px; margin: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }.zone-nav button { display: flex; justify-content: center; align-items: center; gap: 6px; padding: 8px 2px; border: 0; border-radius: 9px; font-size: 13px; font-weight: 600; color: #78869a; background: transparent; }.zone-nav button.selected { color: white; background: var(--brand); box-shadow: 0 3px 8px #2456a61f; }.zone-nav .van-icon { font-size: 15px; }main { max-width: 952px; padding: 0 12px calc(76px + env(safe-area-inset-bottom, 0px)); margin: auto; }.workspace-tabs { display: flex; align-items: center; gap: 18px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }.workspace-tabs > button { position: relative; border: 0; background: transparent; color: #8995a5; padding: 10px 0 10px; font-size: 13px; }.workspace-tabs > button.active { color: var(--ink); font-weight: 650; }.workspace-tabs > button.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 3px; border-radius: 3px; background: var(--brand); }.workspace-tabs > button > span { margin-left: 5px; background: #e5ecf7; color: var(--brand); padding: 1px 5px; border-radius: 6px; font-size: 10px; }.workspace-tabs > .messages-link { margin-left: auto; color: #55759d; }.section-heading { justify-content: space-between; gap: 10px; margin-bottom: 8px; }.section-heading h2 { margin: 0 0 2px; font-size: 17px; font-weight: 650; }.section-heading p { margin: 0; font-size: 11px; color: var(--muted); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.quota-line { display: flex; justify-content: space-between; gap: 10px; margin: 0 1px 8px; font-size: 10px; color: #8a98aa; }.button { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent; border-radius: 9px; padding: 8px 14px; font-size: 12px; font-weight: 600; white-space: nowrap; }.button-primary { background: #2456a6; color: #fff; }.button-secondary { background: #fff; color: #425d80; border-color: #dce4ef; }.button-small { min-height: 32px; padding: 6px 11px; }.text-button { border: 0; background: transparent; padding: 6px 0; color: #2456a6; font-size: 12px; }.muted { font-size: 10px; color: var(--muted); }
+/* C2C 报价区：比例与限额两行等宽，和币安 C2C 的「价格 / 限额」同构，扫一眼就知道能换多少。 */
+.c2c-terms { display: flex; flex-direction: column; gap: 6px; padding: 10px 11px; margin: 9px 0 7px; border: 1px solid #edf1f7; border-radius: 10px; background: #f8fafd; }
+.c2c-rate-row { display: flex; align-items: baseline; gap: 8px; }
+.c2c-key { flex-shrink: 0; width: 28px; color: #8a98aa; font-size: 10px; }
+.c2c-rate-row strong { font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.c2c-missing { color: #b0743f; font-weight: 500; font-size: 12px; }
+.rate-preview { display: flex; align-items: center; gap: 6px; padding: 10px 13px; margin: 0; background: #f4f8fd; color: #3f6595; font-size: 12px; border-top: 1px solid #eaf0f7; }
+.rate-preview .van-icon { font-size: 14px; }
+/* 未读提醒：数字角标做呼吸 + 光圈，和微信/QQ 的未读红点同观感；
+   只让角标动，按钮本身不闪，避免整块区域一晃一晃。 */
+.chat-entry.has-unread, .messages-link.has-unread { border-color: #f6cfd1; background: #fff6f6; color: #c0392b; }
+.chat-unread { display: inline-flex; align-items: center; justify-content: center; min-width: 16px; height: 16px; padding: 0 4px; margin-left: 4px; border-radius: 8px; background: #f5222d; color: #fff; font-size: 10px; font-weight: 700; line-height: 1; box-shadow: 0 0 0 2px #fff; animation: unread-breathe 1.2s ease-in-out infinite; }
+@keyframes unread-breathe { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 2px #fff, 0 0 0 0 #f5222d5c; } 50% { transform: scale(1.15); box-shadow: 0 0 0 2px #fff, 0 0 0 5px #f5222d00; } }
+@media (prefers-reduced-motion: reduce) { .chat-unread { animation: none; } }
+.merchant-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }.merchant-card, .order-card { border: 1px solid #e6ebf2; border-radius: 14px; padding: 13px; background: #fff; box-shadow: 0 2px 10px #192b4303; }.merchant-card.is-offline { background: #fbfcfe; border-style: dashed; }.merchant-card.is-offline .exchange-panel, .merchant-card.is-offline .private-price { opacity: .6; }.merchant-heading { gap: 10px; align-items: flex-start; }.merchant-image { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; flex-shrink: 0; padding: 0; overflow: hidden; border: 1px solid #e2e9f3; border-radius: 11px; color: #7797c0; background: #f0f4fa; font-size: 21px; }.merchant-image img { width: 100%; height: 100%; object-fit: cover; }.merchant-identity { flex: 1; min-width: 0; }.merchant-label { font-size: 9px; color: #8191a6; letter-spacing: .5px; }.merchant-label > span { display: inline-block; margin-left: 6px; color: #6485b4; background: #edf3fc; padding: 1px 5px; border-radius: 4px; letter-spacing: 0; }.merchant-label > .offline-badge { color: #9a7a52; background: #f6efe4; }.merchant-identity h3 { font-size: 14px; margin: 3px 0 4px; font-weight: 650; overflow-wrap: anywhere; }.merchant-identity a { font-size: 11px; color: #7a8a9f; text-decoration: none; }.edit-trigger { width: 28px; height: 28px; font-size: 15px; border: 0; background: #f6f8fb; }.exchange-panel { display: grid; grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr); gap: 8px; align-items: center; padding: 9px 11px; border: 1px solid #edf1f7; border-radius: 10px; background: #f8fafd; margin: 9px 0 7px; }.exchange-panel > div:last-child { text-align: right; }.exchange-panel span { display: block; color: #8a98aa; font-size: 10px; margin-bottom: 3px; }.exchange-panel strong { display: block; font-size: clamp(15px, 3.6vw, 18px); font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }.exchange-panel strong small { margin-left: 5px; color: #8b99ab; font-weight: 400; font-size: 10px; }.exchange-panel > .van-icon { color: #9aacc5; font-size: 16px; }.merchant-note { display: flex; gap: 5px; color: #94a0b0; font-size: 10px; line-height: 1.5; }.merchant-note > .van-icon { margin-top: 2px; flex-shrink: 0; }.merchant-note > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.merchant-actions { justify-content: flex-end; gap: 6px; margin-top: 9px; padding-top: 9px; border-top: 1px solid #f0f3f7; }.support-button { margin-right: auto; color: #9aa5b4; font-size: 11px; }.profit-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; background: #faf7f0; border-radius: 9px; padding: 8px 10px; margin-bottom: 8px; }.profit-panel span { display: block; color: #a08b61; font-size: 9px; line-height: 1.5; }.profit-panel strong { display: block; margin-top: 3px; color: #896d34; font-size: 13px; overflow-wrap: anywhere; }.private-price { display: flex; align-items: baseline; gap: 8px; margin: 9px 0 7px; }.private-price > span:first-child { font-size: 11px; color: #8a98aa; }.private-price > strong { font-size: 20px; font-weight: 650; }.private-price small { font-size: 12px; margin-right: 3px; }.private-badge { margin-left: auto; font-size: 9px; color: #8d9bb0; }.list-end { text-align: center; color: #9aa7b7; font-size: 10px; padding: 8px 0; }.state-panel { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 28px 16px; border: 1px solid var(--line); border-radius: 14px; background: white; }.state-icon { display: flex; align-items: center; justify-content: center; width: 50px; height: 50px; color: #a1b3ce; border-radius: 16px; background: #f2f5fa; font-size: 24px; }.state-panel h3 { font-size: 15px; font-weight: 600; margin: 12px 0 6px; }.state-panel p { color: #8c9aad; font-size: 12px; line-height: 1.6; margin: 0 0 14px; }.error-panel { display: flex; gap: 8px; align-items: center; color: #a46a56; padding: 11px 13px; margin-bottom: 9px; border-radius: 10px; background: #fff4ef; font-size: 12px; }.error-panel > span { flex: 1; }.error-panel button { border: 0; background: transparent; color: #a05b43; text-decoration: underline; }.order-filters { display: flex; gap: 6px; margin-bottom: 9px; }.order-filters button { padding: 6px 12px; border-radius: 7px; border: 1px solid #e6ebf2; background: transparent; color: #8a98aa; font-size: 11px; }.order-filters button.selected { color: #2456a6; border-color: #cbdaf0; background: #eaf0fa; }.order-card { margin-bottom: 9px; }.order-top { justify-content: space-between; gap: 10px; font-size: 10px; color: #8a98aa; }.status-badge { padding: 3px 7px; border-radius: 5px; background: #fbf4e7; color: #aa8340; }.status-badge.done { background: #eaf5f0; color: #4e8b70; }.status-badge.cancelled { background: #f4f6f8; color: #7b8794; }.order-card h3 { font-size: 13px; font-weight: 600; line-height: 1.5; margin: 9px 0; overflow-wrap: anywhere; }.order-amounts { display: flex; gap: 24px; }.order-amounts > span { color: #8a98aa; font-size: 10px; }.order-amounts strong { display: block; color: #314a6d; font-size: 16px; margin-top: 3px; font-weight: 600; }.order-progress { display: flex; gap: 8px; align-items: center; margin: 12px 0 2px; color: #a5afbc; font-size: 10px; }.order-progress i { height: 1px; flex: 1; background: #e7ecf2; }.order-progress .done { color: #537caa; }.order-progress i.done { background: #9bb6d7; }.pending-note { font-size: 10px; color: #ac925f; background: #faf7f0; border-radius: 8px; padding: 8px; line-height: 1.6; margin: 8px 0 0; }.gift-record { display: flex; gap: 10px; align-items: flex-start; background: white; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; }.gift-icon { padding: 8px; background: #f1f5fb; border-radius: 9px; color: #7c99c0; font-size: 17px; }.gift-record > div { flex: 1; min-width: 0; }.gift-record h3 { margin: 1px 0 5px; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }.gift-record p { margin: 0; color: #96a2b2; font-size: 10px; line-height: 1.6; overflow-wrap: anywhere; }.gift-record > strong { font-size: 14px; color: #4a6486; }.gift-record strong small { display: block; text-align: right; font-weight: 400; font-size: 9px; color: #9ba8b8; margin-top: 4px; }
+.sheet-body { --line: #e7ecf2; display: flex; flex-direction: column; max-height: 88vh; max-height: 88dvh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif; color: #192b43; }.sheet-handle { width: 34px; height: 4px; margin: 10px auto 0; border-radius: 4px; background: #dde3ec; flex-shrink: 0; }.sheet-heading { justify-content: space-between; align-items: flex-start; padding: 22px 22px 18px; flex-shrink: 0; border-bottom: 1px solid #eff2f6; }.sheet-heading h2 { margin: 6px 0 8px; font-size: 22px; font-weight: 600; }.sheet-heading p { font-size: 11px; color: #8a98aa; margin: 0; line-height: 1.8; }.sheet-scroll { min-height: 0; overflow-y: auto; padding: 20px; overscroll-behavior: contain; }.cover-editor { display: flex; gap: 16px; align-items: center; margin-bottom: 24px; }.cover-placeholder { display: flex; align-items: center; justify-content: center; width: 80px; height: 80px; flex-shrink: 0; border: 1px dashed #cbd7e7; border-radius: 14px; color: #91a6c4; background: #f7f9fc; font-size: 27px; }.cover-editor h3 { font-size: 13px; font-weight: 600; margin: 0 0 7px; }.cover-editor p { color: #95a1b2; font-size: 10px; margin: 0 0 4px; }.field-group { border: 1px solid #e7ecf2; border-radius: 12px; overflow: hidden; margin-bottom: 18px; }.field-group > h3 { font-size: 12px; font-weight: 600; margin: 0; padding: 14px 16px; background: #f7f9fc; border-bottom: 1px solid #edf1f5; }.field-group :deep(.van-field) { padding: 15px 13px; font-size: 12px; }.field-group :deep(.van-field__label) { width: 72px; color: #6f8096; }.field-group :deep(.van-field__control) { font-size: 13px; }.form-note { display: flex; gap: 7px; color: #8b9ab0; background: #f7f9fc; padding: 12px 14px; font-size: 10px; line-height: 1.8; }.form-note > .van-icon { font-size: 14px; margin-top: 2px; flex-shrink: 0; }.sheet-scroll > .form-note { border-radius: 10px; margin-bottom: 20px; }.form-error { padding: 12px; border-radius: 8px; color: #ad5f4d; background: #fff3ef; font-size: 12px; }.sheet-footer { display: flex; gap: 10px; padding: 15px 20px calc(15px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #e9eef5; background: white; flex-shrink: 0; }.sheet-footer > .button { flex: 1; min-height: 46px; }.sheet-footer > .button-primary { flex: 2; }.gift-summary { background: #f7f9fc; padding: 16px; border-radius: 12px; }.gift-summary > span { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: #8998ac; margin-bottom: 14px; }.gift-summary > span:last-child { padding-top: 14px; margin-bottom: 0; border-top: 1px solid #e6ebf2; color: #485f7d; }.gift-summary strong { font-weight: 600; color: #36567f; }.link-description { color: #96a1b0; text-align: center; font-size: 11px; }.link-value { margin: 14px 20px 24px; padding: 16px; background: #f4f7fb; border-radius: 10px; font-size: 13px; color: #486c9c; overflow-wrap: anywhere; user-select: text; }
+/* 兑换弹层：参考图二的结构——标题、大号输入、比例提示、汇总三行、取消/确认。
+   刻意不做成底部抽屉，兑换是「一次性确认」，居中弹窗更符合预期。 */
+.exchange-popup { width: min(88vw, 340px); overflow: hidden; }
+.exchange-body { padding: 22px 20px 0; text-align: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif; color: #192b43; }
+.exchange-body h2 { margin: 0 0 4px; font-size: 16px; font-weight: 650; }
+.exchange-product { margin: 0 0 16px; color: #8a98aa; font-size: 11px; }
+.exchange-input { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid #dbe5f1; border-radius: 12px; background: #f7fafd; text-align: left; }
+.exchange-input > span { color: #7d8ca0; font-size: 11px; }
+.exchange-input > input { width: 100%; border: 0; background: transparent; font-size: 22px; font-weight: 650; color: #192b43; font-variant-numeric: tabular-nums; outline: none; }
+.exchange-input > input::placeholder { color: #b9c4d2; font-size: 15px; font-weight: 400; }
+.exchange-input > small { color: #9aa7b7; font-size: 10px; }
+.exchange-hint { margin: 10px 0 0; color: #3f6595; font-size: 12px; font-weight: 600; }
+.exchange-lines { display: flex; flex-direction: column; gap: 8px; margin: 16px 0 0; padding-top: 14px; border-top: 1px solid #eef2f7; }
+.exchange-lines > span { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: #8a98aa; font-size: 12px; }
+.exchange-lines strong { color: #22385a; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.exchange-error { margin: 12px 0 0; padding: 9px 11px; border-radius: 8px; background: #fff3ef; color: #ad5f4d; font-size: 11px; text-align: left; }
+.exchange-actions { display: flex; margin: 18px -20px 0; border-top: 1px solid #eef2f7; }
+.exchange-actions > button { flex: 1; min-height: 50px; border: 0; background: transparent; font-size: 15px; font-weight: 600; }
+.exchange-cancel { color: #6b7a8f; border-right: 1px solid #eef2f7; }
+.exchange-confirm { color: #2456a6; }
+.exchange-actions > button:disabled { color: #b7c1ce; }
+@media (min-width: 700px) { .merchant-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.hero-copy { margin-top: 35px; }.alliance-header { padding-top: 30px; padding-bottom: 32px; } }
+@media (max-width: 360px) { .merchant-card, .order-card { padding: 11px; }.button { padding: 7px 10px; }.workspace-tabs { gap: 14px; }.merchant-image { width: 42px; height: 42px; }.quota-line { font-size: 9px; } }
 </style>

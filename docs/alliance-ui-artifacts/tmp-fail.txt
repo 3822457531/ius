@@ -1,0 +1,41 @@
+tier_quota
+Locator expected to contain text '0 / 0'
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_contain_text" with timeout 5000ms
+  - waiting for locator(".quota-line")
+
+Aria snapshot:
+- navigation "联盟分区":
+  - button " 兑换区" [pressed]
+  - button " 让利区"
+  - button " 私域区"
+- main:
+  - button "精选商家"
+  - button "我的订单1"
+  - button " 消息"
+  - heading "兑换区" [level=2]
+  - paragraph: 精选平台商品，算力安全兑换
+  - button " 上架" [disabled]
+  - article:
+    - button "查看精选生活商城": 
+    - text: 联盟商家
+    - heading "精选生活商城" [level=3]
+    - link " 13800138000":
+      - /url: tel:13800138000
+    - text: 支付算力
+    - strong: 8,000算力
+    - text:  兑换数量
+    - strong: 700份
+    - text:  买家另付 1% 服务费，约 80 算力
+    - button "申诉"
+    - button " 私聊"
+    - button "立即兑换"
+  - paragraph:  请在确认收到商品后，再进行收单操作
+- tablist:
+  - tab " 对话"
+  - tab " 应用"
+  - tab " 联盟" [selected]
+  - tab " 市场"
+  - tab " 我的"

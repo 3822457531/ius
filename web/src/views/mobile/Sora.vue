@@ -265,7 +265,7 @@ async function loadAppFlags() {
   }
 }
 
-const form = reactive({ prompt: '', duration: '10', aspectRatio: '9:16', quality: 'hd' })
+const form = reactive({ prompt: '', duration: '10', aspectRatio: '9:16', quality: '720p' })
 const creating = ref(false)
 const progressRate = ref(0)
 const etaSeconds = ref(300)
@@ -284,7 +284,6 @@ const uploadedImageUrl = ref('')
 const durationOptions = [
   { value: '5', label: '5秒' },
   { value: '10', label: '10秒' },
-  { value: '20', label: '20秒' },
 ]
 const ratioOptions = [
   { value: '16:9', label: '16:9' },
@@ -292,9 +291,7 @@ const ratioOptions = [
   { value: '1:1', label: '1:1' },
 ]
 const qualityOptions = [
-  { value: 'standard', label: '标清' },
-  { value: 'hd', label: '高清' },
-  { value: 'uhd', label: '超清' },
+  { value: '720p', label: '720p' },
 ]
 
 const canSubmit = computed(() => !!form.prompt.trim() && (mode.value !== 'i2v' || !!uploadedImageUrl.value))
@@ -485,36 +482,46 @@ function normalizeMediaUrl(rawUrl) {
   }
 }
 
+function applyUpstreamProgress(raw) {
+  const n = Number(String(raw ?? '').replace('%', '').trim())
+  if (!Number.isFinite(n)) return
+  progressRate.value = Math.max(0, Math.min(100, Math.round(n)))
+}
+
 async function pollProgress(jobId) {
   stopPolling()
-  if (!progressStartAt.value) progressStartAt.value = Date.now()
-  pollTimer.value = setInterval(async () => {
+  const tick = async () => {
     try {
       if (!jobId) return
-      const elapsed = Math.max(0, Math.floor((Date.now() - progressStartAt.value) / 1000))
-      // 5分钟内若上游未返回成功，进度最高停在99%
-      const simulatedRate = Math.min(99, Math.floor((elapsed / progressTotalSeconds) * 100))
-      progressRate.value = Math.max(progressRate.value, simulatedRate)
-      etaSeconds.value = Math.max(0, progressTotalSeconds - elapsed)
       const res = await httpGet(`/api/sora2/progress/${jobId}`)
-      const out = res?.data?.output || res?.data?.video_url
-      const apiStatus = String(res?.data?.status || '').toUpperCase()
-      const isSuccess = out || apiStatus === 'SUCCESS' || apiStatus === 'COMPLETED'
+      const data = res?.data || {}
+      applyUpstreamProgress(data.progress)
+      const apiStatus = String(data.status || '').toUpperCase()
+      if (apiStatus === 'FAILURE' || apiStatus === 'FAILED') {
+        stopPolling()
+        showToast({ type: 'fail', message: data.err_msg || '视频生成失败' })
+        await refreshList()
+        view.value = 'list'
+        return
+      }
+      const isSuccess = apiStatus === 'SUCCESS' || apiStatus === 'COMPLETED'
       if (isSuccess) {
         progressRate.value = 100
         stopPolling()
         showToast({ type: 'success', message: '视频生成成功', duration: 4500 })
         await refreshList()
-        const found = (list.value || []).find((x) => String(x.id) === String(jobId)) || null
+        const found = (list.value || []).find((x) => String(x.task_id) === String(jobId) || String(x.id) === String(jobId)) || null
         if (found) {
           detailItem.value = found
           view.value = 'detail'
-  } else {
+        } else {
           view.value = 'list'
         }
       }
     } catch {}
-  }, 1000)
+  }
+  await tick()
+  pollTimer.value = setInterval(tick, 3000)
 }
 
 async function refreshList() {
@@ -553,7 +560,7 @@ async function submit() {
   try {
     const payload = {
       prompt: form.prompt,
-      model: 'doubao-seedance-2-0-fast-260128',
+      model: 'zhenzhen-video-muse',
       aspect_ratio: form.aspectRatio,
       duration: String(form.duration),
       quality: form.quality,

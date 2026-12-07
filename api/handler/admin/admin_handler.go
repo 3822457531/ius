@@ -362,7 +362,7 @@ func (h *ManagerHandler) PlacementTree(c *gin.Context) {
 		h.DB.Table("chatgpt_orders").
 			Select("user_id, COALESCE(SUM(sales), 0) as total").
 			//Where("user_id IN ? AND status = ?", userIds, 8).
-			Where("user_id IN ? ", userIds).
+			Where("user_id IN ? AND (pay_way IS NULL OR pay_way = '' OR pay_way <> ?)", userIds, "alliance_topup").
 			Group("user_id").
 			Scan(&rechargeResults)
 

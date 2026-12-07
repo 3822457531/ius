@@ -1,5 +1,7 @@
 import {createRouter, createWebHistory} from "vue-router";
 import { httpGet } from "@/utils/http";
+import { i18n } from "@/i18n";
+import { routeTitle } from "@/utils/routeTitle";
 
 /** 已指定客服的用户访问咨询页时，强制进入接线台 */
 async function redirectCsAgentToDesk(to, from, next) {
@@ -240,6 +242,12 @@ const routes = [
                 component: () => import('@/views/admin/PowerLog.vue'),
             },
             {
+                path: '/admin/alliance',
+                name: 'admin-alliance',
+                meta: {title: '联盟管理', titleKey: 'adminShell.menuAlliance'},
+                component: () => import('@/views/admin/AllianceAdmin.vue'),
+            },
+            {
                 path: '/admin/coinLog',
                 name: 'admin-coin-log',
                 meta: {title: 'SOHA币产出日志'},
@@ -337,7 +345,7 @@ const routes = [
             {
                 path: '/mobile/alliance',
                 name: 'mobile-alliance',
-                meta: { title: '联盟' },
+                meta: {title: '联盟', titleKey: 'alliance.pageTitle'},
                 component: () => import('@/views/mobile/Alliance.vue'),
             },
             {
@@ -498,9 +506,12 @@ const router = createRouter({
 
 let prevRoute = null
 // dynamic change the title when router change
+// 标题走 routeTitle 统一解析：有 titleKey 就按当前语言翻译，未迁移的路由仍用 meta.title 兜底。
+// 这里用 i18n.global.t 而不是组件内的 t，因为路由守卫在组件外执行。
 router.beforeEach((to, from, next) => {
-    if (to.meta.title) {
-        document.title = `${to.meta.title} | ${process.env.VUE_APP_TITLE}`
+    const title = routeTitle(i18n.global.t, to.meta)
+    if (title) {
+        document.title = `${title} | ${process.env.VUE_APP_TITLE}`
     }
     prevRoute = from
     next()

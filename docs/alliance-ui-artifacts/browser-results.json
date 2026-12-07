@@ -1,0 +1,126 @@
+{
+  "results": [
+    {
+      "case": "layout",
+      "status": "PASS",
+      "api_requests": 6
+    },
+    {
+      "case": "publish_edit",
+      "status": "PASS",
+      "api_requests": 16
+    },
+    {
+      "case": "publish_failure",
+      "status": "PASS",
+      "api_requests": 12
+    },
+    {
+      "case": "merchant_rates",
+      "status": "PASS",
+      "api_requests": 11
+    },
+    {
+      "case": "quote_limits",
+      "status": "PASS",
+      "api_requests": 6
+    },
+    {
+      "case": "cover_link",
+      "status": "PASS",
+      "api_requests": 6
+    },
+    {
+      "case": "payment",
+      "status": "PASS",
+      "api_requests": 16
+    },
+    {
+      "case": "payment_failure",
+      "status": "PASS",
+      "api_requests": 7
+    },
+    {
+      "case": "seller_ships",
+      "status": "PASS",
+      "api_requests": 11
+    },
+    {
+      "case": "gift",
+      "status": "PASS",
+      "api_requests": 9
+    },
+    {
+      "case": "load_recovery",
+      "status": "PASS",
+      "api_requests": 13
+    },
+    {
+      "case": "upload",
+      "status": "PASS",
+      "api_requests": 7
+    },
+    {
+      "case": "history",
+      "status": "PASS",
+      "api_requests": 19
+    },
+    {
+      "case": "chat_failure",
+      "status": "PASS",
+      "api_requests": 16
+    },
+    {
+      "case": "partial_history",
+      "status": "PASS",
+      "api_requests": 16
+    },
+    {
+      "case": "search",
+      "status": "PASS",
+      "api_requests": 8
+    },
+    {
+      "case": "appeal",
+      "status": "PASS",
+      "api_requests": 8
+    },
+    {
+      "case": "no_permission",
+      "status": "PASS",
+      "api_requests": 6
+    },
+    {
+      "case": "tier_quota",
+      "status": "PASS",
+      "api_requests": 6
+    },
+    {
+      "case": "offline_listing",
+      "status": "PASS",
+      "api_requests": 16
+    },
+    {
+      "case": "buyer_chat_entry",
+      "status": "PASS",
+      "api_requests": 11
+    },
+    {
+      "case": "seller_inbox",
+      "status": "PASS",
+      "api_requests": 13
+    },
+    {
+      "case": "broken_cover",
+      "status": "PASS",
+      "api_requests": 6
+    },
+    {
+      "case": "english_ui",
+      "status": "PASS",
+      "api_requests": 6
+    }
+  ],
+  "passed": 24,
+  "total": 24
+}

@@ -15,27 +15,27 @@
         unique-opened
         router
     >
-      <template v-for="item in items">
+      <template v-for="item in items" :key="item.index">
         <template v-if="item.subs">
           <el-sub-menu :index="item.index" :key="item.index">
             <template #title>
               <i :class="'iconfont icon-'+item.icon"></i>
-              <span>{{ item.title }}</span>
+              <span>{{ menuLabel(item) }}</span>
             </template>
-            <template v-for="subItem in item.subs">
+            <template v-for="subItem in item.subs" :key="subItem.index">
               <el-sub-menu
                   v-if="subItem.subs"
                   :index="subItem.index"
                   :key="subItem.index"
               >
-                <template #title>{{ subItem.title }}</template>
-                <el-menu-item v-for="(threeItem, i) in subItem.subs" :key="i" :index="threeItem.index">
-                  {{ threeItem.title }}
+                <template #title>{{ menuLabel(subItem) }}</template>
+                <el-menu-item v-for="(threeItem, i) in subItem.subs" :key="'sub-'+i" :index="threeItem.index">
+                  {{ menuLabel(threeItem) }}
                 </el-menu-item>
               </el-sub-menu>
               <el-menu-item v-else :index="subItem.index">
                 <i v-if="subItem.icon" :class="'iconfont icon-'+subItem.icon"></i>
-                {{ subItem.title }}
+                {{ menuLabel(subItem) }}
               </el-menu-item>
             </template>
           </el-sub-menu>
@@ -45,7 +45,7 @@
             <i :class="'iconfont icon-'+item.icon"></i>
             <template #title>
               <span class="menu-title-row">
-                {{ item.title }}
+                {{ menuLabel(item) }}
                 <em v-if="item.index === '/admin/cs' && csUnread > 0" class="cs-side-badge">
                   {{ csUnread > 99 ? '99+' : csUnread }}
                 </em>
@@ -62,9 +62,12 @@
 import {computed, onMounted, onUnmounted, ref} from 'vue';
 import {setMenuItems, useSidebarStore} from '@/store/sidebar';
 import {useRoute} from 'vue-router';
+import {useI18n} from 'vue-i18n';
 import {httpGet} from "@/utils/http";
 import {ElMessage} from "element-plus";
 import {playCsNotifySound} from "@/utils/csNotify";
+
+const { t } = useI18n()
 
 const title = ref('Chat-Plus-Admin')
 const logo = ref('/images/logo.png')
@@ -103,73 +106,73 @@ onUnmounted(() => {
 httpGet('/api/admin/config/get?key=system').then(res => {
   title.value = res.data['admin_title'];
 }).catch(e => {
-  ElMessage.error("加载系统配置失败: " + e.message)
+  ElMessage.error(t('adminShell.configLoadFailed', { msg: e.message }))
 })
 const items = [
   {
     icon: 'home',
     index: '/admin/dashboard',
-    title: '仪表盘',
+    titleKey: 'adminShell.menuDashboard',
   },
 
   {
     icon: 'user-fill',
     index: '/admin/user',
-    title: '用户管理',
+    titleKey: 'adminShell.menuUsers',
   },
 
   {
     icon: 'role',
     index: '/admin/role',
-    title: '角色管理',
+    titleKey: 'adminShell.menuRoles',
   },
   {
     icon: 'api-key',
     index: '/admin/apikey',
-    title: 'API-KEY',
+    titleKey: 'adminShell.menuApiKey',
   },
   {
     icon: 'model',
     index: '/admin/chat/model',
-    title: '语言模型',
+    titleKey: 'adminShell.menuModels',
   },
   {
     icon: 'recharge',
     index: '/admin/mint',
-    title: '矿机管理',
+    titleKey: 'adminShell.menuMint',
   },
   {
     icon: 'order',
     index: '/admin/mintOrder',
-    title: '用户算力机',
+    titleKey: 'adminShell.menuMintOrder',
   },
   // {
   //   icon: 'recharge',
   //   index: '/admin/product',
-  //   title: '充值产品',
+  //   titleKey: 'adminShell.menuProducts',
   // },
 
   
   {
     icon: 'order',
     index: '/admin/order',
-    title: '充值订单',
+    titleKey: 'adminShell.menuOrders',
   },
 
   {
     icon: 'reward',
     index: '/admin/tradeBuy',
-    title: 'c2c交易订单',
+    titleKey: 'adminShell.menuTradeBuy',
   },
   {
     icon: 'reward',
     index: '/admin/powerTradeOrder',
-    title: '平台充值订单',
+    titleKey: 'adminShell.menuPowerTrade',
   },
   {
     icon: 'reward',
     index: '/admin/powerBuybackOrder',
-    title: '算力回购订单',
+    titleKey: 'adminShell.menuPowerBuyback',
   },
 
   // {
@@ -196,47 +199,52 @@ const items = [
   {
     icon: 'prompt',
     index: '/admin/chats',
-    title: '对话管理',
+    titleKey: 'adminShell.menuChats',
   },
   {
     icon: 'prompt',
     index: '/admin/cs',
-    title: '在线客服',
+    titleKey: 'adminShell.menuCs',
   },
   {
     icon: 'role',
     index: '/admin/manger',
-    title: '管理员',
+    titleKey: 'adminShell.menuManagers',
   },
   {
     icon: 'config',
     index: '/admin/system',
-    title: '系统设置',
+    titleKey: 'adminShell.menuSystem',
   },
   {
     icon: 'control',
     index: '/admin/apps',
-    title: '应用管理',
+    titleKey: 'adminShell.menuApps',
   },
   {
     icon: 'prompt',
     index: '/admin/music',
-    title: '音乐管理',
+    titleKey: 'adminShell.menuMusic',
   },
   {
     icon: 'log',
     index: '/admin/powerLog',
-    title: '用户算力日志',
+    titleKey: 'adminShell.menuPowerLog',
+  },
+  {
+    icon: 'cart',
+    index: '/admin/alliance',
+    titleKey: 'adminShell.menuAlliance',
   },
   {
     icon: 'log',
     index: '/admin/coinLog',
-    title: 'SOHA币产出日志',
+    titleKey: 'adminShell.menuCoinLog',
   },
   {
     icon: 'log',
     index: '/admin/loginLog',
-    title: '用户登录日志',
+    titleKey: 'adminShell.menuLoginLog',
   },
   // {
   //   icon: 'menu',
@@ -264,6 +272,9 @@ const items = [
 ];
 
 const route = useRoute();
+// 菜单标题的唯一解析口：有 titleKey 走 i18n，没迁移的条目退回 title 原文。
+// 模板里用函数求值而不是预先存字符串，切语言后菜单才会跟着变。
+const menuLabel = (item) => (item.titleKey ? t(item.titleKey) : item.title || '')
 const onRoutes = computed(() => {
   return route.path;
 });

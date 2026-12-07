@@ -222,7 +222,67 @@
               />
             </el-form-item>
 
-            <el-divider content-position="left">授信额度（老会员分段）</el-divider>
+            <el-divider content-position="left">授信额度（待释放档位）</el-divider>
+
+            <el-form-item label="杠杆倍数" prop="credit_leverage">
+              <el-input-number
+                v-model="system['credit_leverage']"
+                :min="1"
+                :precision="0"
+                :step="1"
+                controls-position="right"
+                placeholder="默认 2"
+                style="width: 260px"
+              />
+            </el-form-item>
+
+            <el-form-item label="直推→可用比例" prop="credit_direct_rate">
+              <div class="tip-input">
+                <el-input-number
+                  v-model="system['credit_direct_rate']"
+                  :min="0"
+                  :max="1"
+                  :step="0.01"
+                  :precision="2"
+                  controls-position="right"
+                  placeholder="默认 0.5"
+                  style="width: 260px"
+                />
+                <div class="tip" style="margin-top: 6px;">
+                  直推下级投入 × 该比例 → 上级可用额度（上级待释放须 ≥ VIP 门槛）。与 Max 解耦。
+                </div>
+              </div>
+            </el-form-item>
+
+            <el-form-item label="小区→可用比例" prop="credit_team_rate">
+              <div class="tip-input">
+                <el-input-number
+                  v-model="system['credit_team_rate']"
+                  :min="0"
+                  :max="1"
+                  :step="0.01"
+                  :precision="2"
+                  controls-position="right"
+                  placeholder="默认 0.1"
+                  style="width: 260px"
+                />
+                <div class="tip" style="margin-top: 6px;">
+                  弱区业绩 × 该比例 → 可用额度。与上方「团队奖励释放比例」(team_reward_pro，发算力) 完全独立，填 0 表示不发授信可用。
+                </div>
+              </div>
+            </el-form-item>
+
+            <el-form-item label="小额档下限" prop="credit_small_min_power">
+              <el-input-number
+                v-model="system['credit_small_min_power']"
+                :min="0"
+                :precision="0"
+                :step="100"
+                controls-position="right"
+                placeholder="默认 1000"
+                style="width: 260px"
+              />
+            </el-form-item>
 
             <el-form-item label="老会员分界时刻" prop="credit_legacy_cutoff">
               <div class="tip-input">
@@ -235,13 +295,13 @@
                   style="width: 260px"
                 />
                 <div class="tip" style="margin-top: 6px;">
-                  分界前投入合计达到门槛的会员，额度上限 = 「老会员固定上限」+ 分界后新增投入 × 杠杆。
-                  未达门槛的会员按「分界前投入 × 杠杆」计算。留空表示所有人按当前机制。
+                  分界前仍有待释放合计 ≥ VIP 门槛才算老会员：Max = 固定上限 + 分界后待释放达标单 × 杠杆。
+                  T 前单全部出局后失去老会员资格，只按新会员「待释放 × 杠杆」。留空表示不启用老会员分段。
                 </div>
               </div>
             </el-form-item>
 
-            <el-form-item label="老会员门槛投入" prop="credit_legacy_min_power">
+            <el-form-item label="VIP/老会员门槛" prop="credit_legacy_min_power">
               <div class="tip-input">
                 <el-input-number
                   v-model="system['credit_legacy_min_power']"
@@ -253,8 +313,7 @@
                   style="width: 260px"
                 />
                 <div class="tip" style="margin-top: 6px;">
-                  同时作为「分界前投入」和「分界后新增投入」的门槛：任一侧不足该值都不计入。
-                  分界前按合计判定，不按单笔。填 0 会自动回退为默认 1 万；想让分界前任意投入都算老会员，填 1。
+                  当前待释放合计达此值：可接可用额度；Max 走 VIP/老会员公式。未达但 ≥ 小额档下限：仅展示 Max=合计×杠杆。
                 </div>
               </div>
             </el-form-item>
@@ -266,16 +325,15 @@
                 :precision="0"
                 :step="10000"
                 controls-position="right"
-                placeholder="默认 50000"
+                placeholder="默认 20000"
                 style="width: 260px"
               />
             </el-form-item>
 
             <el-form-item label=" ">
               <div class="tip">
-                额度由订单投入实时推导，保存后立即生效，无需固化：加入时间早于分界时刻的订单按合计判定资格，
-                且在投与已结束订单都计入，订单到期不会让额度回弹。
-                修改上限可能下调部分用户的 Max，其可用额度会被截断，待还额度不变。
+                Max 只看当前待释放订单（默认 2 倍杠杆）；订单释放完 Max 可降为 0，可用额度保留、不被 Max 截断。
+                授信报单另扣算力余额 1% 手续费；不能给自己报单。
               </div>
             </el-form-item>
 
@@ -1436,11 +1494,23 @@ onMounted(() => {
     if (system.value.credit_legacy_cutoff === undefined || system.value.credit_legacy_cutoff === null) {
       system.value.credit_legacy_cutoff = ''
     }
+    if (system.value.credit_leverage === undefined || system.value.credit_leverage === null) {
+      system.value.credit_leverage = 2
+    }
+    if (system.value.credit_direct_rate === undefined || system.value.credit_direct_rate === null) {
+      system.value.credit_direct_rate = 0.5
+    }
+    if (system.value.credit_team_rate === undefined || system.value.credit_team_rate === null) {
+      system.value.credit_team_rate = 0.1
+    }
+    if (system.value.credit_small_min_power === undefined || system.value.credit_small_min_power === null) {
+      system.value.credit_small_min_power = 1000
+    }
     if (system.value.credit_legacy_min_power === undefined || system.value.credit_legacy_min_power === null) {
       system.value.credit_legacy_min_power = 10000
     }
     if (system.value.credit_legacy_max === undefined || system.value.credit_legacy_max === null) {
-      system.value.credit_legacy_max = 50000
+      system.value.credit_legacy_max = 20000
     }
     if (system.value.kj_zj_pro === undefined || system.value.kj_zj_pro === null) {
       system.value.kj_zj_pro = 0.3

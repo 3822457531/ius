@@ -37,8 +37,11 @@ func setupCreditTestDB(t *testing.T) *gorm.DB {
 
 func creditCfg() *types.SystemConfig {
 	return &types.SystemConfig{
-		CreditLeverage:   5,
-		CreditDirectRate: 0.5,
+		CreditLeverage:       5,
+		CreditDirectRate:     0.5,
+		CreditTeamRate:       0.1,
+		CreditSmallMinPower:  1000,
+		CreditLegacyMinPower: 10000,
 	}
 }
 
@@ -86,7 +89,7 @@ func TestRecalcMax_FromSelfInvest(t *testing.T) {
 	}
 }
 
-func TestGrantAvailable_CapByMax(t *testing.T) {
+func TestGrantAvailable_NotCappedByMax(t *testing.T) {
 	db := setupCreditTestDB(t)
 	svc := NewCreditService(db)
 	mustUser(t, db, &model.User{Username: "boss", Power: 1000})
@@ -98,7 +101,7 @@ func TestGrantAvailable_CapByMax(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// 直推投入 10万 → 50% = 5万，恰好顶满 Max
+	// 直推 10万 → 50% = 5万
 	if err := svc.GrantAvailableFromDirect(db, 1, 100000, creditCfg(), "down1"); err != nil {
 		t.Fatal(err)
 	}
@@ -107,16 +110,74 @@ func TestGrantAvailable_CapByMax(t *testing.T) {
 		t.Fatalf("after 10w invest avail want 50000 got %v", u.CreditAvailable)
 	}
 
-	// 再投入 20万也不超过 Max
+	// 再投 20万 → 再加 10万，不受 Max 封顶
 	if err := svc.GrantAvailableFromDirect(db, 1, 200000, creditCfg(), "down2"); err != nil {
 		t.Fatal(err)
 	}
 	u = loadUser(t, db, 1)
-	if u.CreditAvailable != 50000 {
-		t.Fatalf("cap: avail want 50000 got %v", u.CreditAvailable)
+	if u.CreditAvailable != 150000 {
+		t.Fatalf("avail want 150000 got %v", u.CreditAvailable)
 	}
 	if u.CreditMax != 50000 {
 		t.Fatalf("max should stay 50000 got %v", u.CreditMax)
+	}
+}
+
+func TestGrantAvailable_SmallTierBlocked(t *testing.T) {
+	db := setupCreditTestDB(t)
+	svc := NewCreditService(db)
+	mustUser(t, db, &model.User{Username: "small", Power: 0})
+	mustOrder(t, db, &model.Order{
+		UserId: 1, Username: "small", OrderNo: "s1",
+		Status: types.OrderZyz, Sales: 5000, Power: 25000, NowPower: 25000,
+	})
+	if err := svc.GrantAvailableFromDirect(db, 1, 100000, creditCfg(), "down"); err != nil {
+		t.Fatal(err)
+	}
+	u := loadUser(t, db, 1)
+	if u.CreditAvailable != 0 {
+		t.Fatalf("small tier must not receive avail, got %v", u.CreditAvailable)
+	}
+	if u.CreditMax != 25000 {
+		t.Fatalf("small tier max want 25000 got %v", u.CreditMax)
+	}
+}
+
+func TestRecalcMax_GiftAndCreditGiftCount(t *testing.T) {
+	db := setupCreditTestDB(t)
+	svc := NewCreditService(db)
+	mustUser(t, db, &model.User{Username: "recv", Power: 0})
+	mustOrder(t, db, &model.Order{
+		UserId: 1, Username: "recv", OrderNo: "g1",
+		Status: types.OrderZyz, PayWay: "gift", Sales: 10000, Power: 50000, NowPower: 50000,
+	})
+	mustOrder(t, db, &model.Order{
+		UserId: 1, Username: "recv", OrderNo: "s1",
+		Status: types.OrderZyz, PayWay: "gift", Sales: 1000, Power: 5000, NowPower: 5000,
+	})
+	if err := svc.RecalcMax(db, 1, creditCfg()); err != nil {
+		t.Fatal(err)
+	}
+	// pending=11000 → VIP → 11000×5
+	if u := loadUser(t, db, 1); u.CreditMax != 55000 {
+		t.Fatalf("gift orders must raise max, want 55000 got %v", u.CreditMax)
+	}
+}
+
+func TestGrantAvailableFromTeam(t *testing.T) {
+	db := setupCreditTestDB(t)
+	svc := NewCreditService(db)
+	mustUser(t, db, &model.User{Username: "boss", Power: 0})
+	mustOrder(t, db, &model.Order{
+		UserId: 1, Username: "boss", OrderNo: "o1",
+		Status: types.OrderZyz, Sales: 10000, Power: 50000, NowPower: 50000,
+	})
+	if err := svc.GrantAvailableFromTeam(db, 1, 20000, creditCfg(), "child"); err != nil {
+		t.Fatal(err)
+	}
+	u := loadUser(t, db, 1)
+	if u.CreditAvailable != 2000 { // 20000×0.1
+		t.Fatalf("team avail want 2000 got %v", u.CreditAvailable)
 	}
 }
 
@@ -246,22 +307,19 @@ func TestRepayFromIncome_PartialAndFull(t *testing.T) {
 	}
 }
 
-func TestRecalcMax_SmallOrdersDoNotIncreaseMax(t *testing.T) {
+func TestRecalcMax_SmallPendingShowsLeverage(t *testing.T) {
 	db := setupCreditTestDB(t)
 	svc := NewCreditService(db)
 	mustUser(t, db, &model.User{Username: "u", Power: 1000})
-	// 新用户多笔小额：无历史 Floor / 无 MaxDown → 不抬 Max
-	for i, s := range []float64{3000, 4000, 5000, 9000} {
-		mustOrder(t, db, &model.Order{
-			UserId: 1, Username: "u", OrderNo: fmt.Sprintf("small-%d", i),
-			Status: types.OrderZyz, Sales: s, Power: s * 5, NowPower: s * 5,
-		})
-	}
+	mustOrder(t, db, &model.Order{
+		UserId: 1, Username: "u", OrderNo: "small-1",
+		Status: types.OrderZyz, Sales: 3000, Power: 15000, NowPower: 15000,
+	})
 	if err := svc.RecalcMax(db, 1, creditCfg()); err != nil {
 		t.Fatal(err)
 	}
-	if u := loadUser(t, db, 1); u.CreditMax != 0 {
-		t.Fatalf("small orders must not raise max, got %v", u.CreditMax)
+	if u := loadUser(t, db, 1); u.CreditMax != 15000 {
+		t.Fatalf("small pending max want 15000 got %v", u.CreditMax)
 	}
 	mustOrder(t, db, &model.Order{
 		UserId: 1, Username: "u", OrderNo: "big-1",
@@ -270,73 +328,30 @@ func TestRecalcMax_SmallOrdersDoNotIncreaseMax(t *testing.T) {
 	if err := svc.RecalcMax(db, 1, creditCfg()); err != nil {
 		t.Fatal(err)
 	}
-	if u := loadUser(t, db, 1); u.CreditMax != 50000 {
-		t.Fatalf("single >=10000 should raise max to 50000, got %v", u.CreditMax)
+	// pending=13000 → VIP → 13000×5
+	if u := loadUser(t, db, 1); u.CreditMax != 65000 {
+		t.Fatalf("vip pending max want 65000 got %v", u.CreditMax)
 	}
 }
 
-func TestRecalcMax_FloorPreservesWipedHistory(t *testing.T) {
+func TestAdminAdjustCredit_SetsFloor(t *testing.T) {
 	db := setupCreditTestDB(t)
 	svc := NewCreditService(db)
-	// 模拟：旧规则下 5 万额度，已被新规则打成 0，并留下 MaxDown 流水
-	mustUser(t, db, &model.User{Username: "wiped", Power: 1000, CreditMax: 0, CreditMaxFloor: 0})
-	mustOrder(t, db, &model.Order{
-		UserId: 1, Username: "wiped", OrderNo: "old-big",
-		Status: types.OrderZyz, Sales: 10000, Power: 50000, NowPower: 50000,
-	})
-	// 一笔小额老单：新规则不认它，但它不该让额度变多也不该变少
-	mustOrder(t, db, &model.Order{
-		UserId: 1, Username: "wiped", OrderNo: "old-tiny",
-		Status: types.OrderZyz, Sales: 5000, Power: 25000, NowPower: 25000,
-	})
-	if err := db.Create(&model.PowerLog{
-		UserId: 1, Username: "wiped", Type: types.PowerCredit, Amount: 50000,
-		Balance: 0, Mark: types.PowerSub, Model: CreditLogModelMaxDown,
-		Remark: "最大额度减少 50000.000000 → 0.000000", CreatedAt: time.Now(),
-	}).Error; err != nil {
-		t.Fatal(err)
-	}
-	if err := svc.RecalcMax(db, 1, creditCfg()); err != nil {
+	mustUser(t, db, &model.User{Username: "u", Power: 0})
+	maxV, availV := 88888.0, 12345.0
+	if err := svc.AdminAdjustCredit(db, 1, 99, &maxV, &availV); err != nil {
 		t.Fatal(err)
 	}
 	u := loadUser(t, db, 1)
-	// 新规则：只有 10000 达标 → 50000；Floor 用 MaxDown 流水的 50000 兜住
-	if u.CreditMax != 50000 || u.CreditMaxFloor != 50000 {
-		t.Fatalf("want max/floor 50000 got max=%v floor=%v", u.CreditMax, u.CreditMaxFloor)
+	if u.CreditMax != 88888 || u.CreditMaxFloor != 88888 || u.CreditAvailable != 12345 {
+		t.Fatalf("got max=%v floor=%v avail=%v", u.CreditMax, u.CreditMaxFloor, u.CreditAvailable)
 	}
-	// 之后再追加小额，不应继续抬高
-	mustOrder(t, db, &model.Order{
-		UserId: 1, Username: "wiped", OrderNo: "new-tiny",
-		Status: types.OrderZyz, Sales: 8000, Power: 40000, NowPower: 40000,
-	})
+	// 无待释放时公式为 0，但 Floor 保底
 	if err := svc.RecalcMax(db, 1, creditCfg()); err != nil {
 		t.Fatal(err)
 	}
-	if u = loadUser(t, db, 1); u.CreditMax != 50000 {
-		t.Fatalf("new small order must not raise max, got %v", u.CreditMax)
-	}
-}
-
-func TestRecalcMax_FloorPreservesExistingMax(t *testing.T) {
-	db := setupCreditTestDB(t)
-	svc := NewCreditService(db)
-	// 仍保留旧 Max=50000（尚未被打成 0），订单按新规则不够
-	mustUser(t, db, &model.User{
-		Username: "keep", Power: 1000, CreditMax: 50000, CreditAvailable: 1000, CreditMaxFloor: 0,
-	})
-	mustOrder(t, db, &model.Order{
-		UserId: 1, Username: "keep", OrderNo: "s1",
-		Status: types.OrderZyz, Sales: 5000, Power: 25000, NowPower: 25000,
-	})
-	if err := svc.RecalcMax(db, 1, creditCfg()); err != nil {
-		t.Fatal(err)
-	}
-	u := loadUser(t, db, 1)
-	if u.CreditMax != 50000 {
-		t.Fatalf("existing max must be preserved, got %v", u.CreditMax)
-	}
-	if u.CreditMaxFloor < 50000 {
-		t.Fatalf("floor should be at least 50000, got %v", u.CreditMaxFloor)
+	if u = loadUser(t, db, 1); u.CreditMax != 88888 {
+		t.Fatalf("admin floor must keep max 88888 got %v", u.CreditMax)
 	}
 }
 
@@ -417,28 +432,23 @@ func TestAfterGift_TopupGoesToDirectReferrer(t *testing.T) {
 	if mid := loadUser(t, db, 2); mid.CreditAvailable != 10000 {
 		t.Fatalf("直推上级 avail want 10000 got %v", mid.CreditAvailable)
 	}
-	// 授信报单不计入收款人自投 → Max 仍为 0
-	if r := loadUser(t, db, 3); r.CreditMax != 0 {
-		t.Fatalf("receiver max want 0 got %v", r.CreditMax)
+	// credit_gift 计入收款人待释放 → Max=20000×5
+	if r := loadUser(t, db, 3); r.CreditMax != 100000 {
+		t.Fatalf("receiver max want 100000 got %v", r.CreditMax)
 	}
 }
 
-// 直推上级可用额度未满时，授信报单后额度加给直推（20000×0.5=10000，受 max 限制）
-func TestAfterGift_TopupCappedByDirectReferrerMax(t *testing.T) {
+func TestAfterGift_TopupToDirectReferrer(t *testing.T) {
 	db := setupCreditTestDB(t)
 	svc := NewCreditService(db)
 
 	mustUser(t, db, &model.User{Username: "giver"})             // id=1
-	mustUser(t, db, &model.User{Username: "receiver", ZjFid: 1}) // id=2；giver 即直推
+	mustUser(t, db, &model.User{Username: "receiver", ZjFid: 1}) // id=2
 
 	mustOrder(t, db, &model.Order{
 		UserId: 1, Username: "giver", OrderNo: "g-o1",
 		Status: types.OrderZyz, Sales: 10000, Power: 50000, NowPower: 50000,
 	})
-	if err := db.Model(&model.User{}).Where("id = ?", 1).
-		UpdateColumn("credit_available", 0.0).Error; err != nil {
-		t.Fatal(err)
-	}
 
 	giver := loadUser(t, db, 1)
 	receiver := loadUser(t, db, 2)
@@ -454,15 +464,15 @@ func TestAfterGift_TopupCappedByDirectReferrerMax(t *testing.T) {
 	if g := loadUser(t, db, 1); g.CreditAvailable != 10000 {
 		t.Fatalf("直推 avail want 10000 got %v", g.CreditAvailable)
 	}
-	if r := loadUser(t, db, 2); r.CreditMax != 0 {
-		t.Fatalf("receiver max want 0 (credit_gift 不计自投) got %v", r.CreditMax)
+	if r := loadUser(t, db, 2); r.CreditMax != 100000 {
+		t.Fatalf("receiver max want 100000 (credit_gift 计入) got %v", r.CreditMax)
 	}
 }
 
 func TestCreditConfigDefaults(t *testing.T) {
 	cfg := types.SystemConfig{}
-	if cfg.CreditLeverageOrDefault() != 5 {
-		t.Fatalf("leverage default want 5")
+	if cfg.CreditLeverageOrDefault() != 2 {
+		t.Fatalf("leverage default want 2")
 	}
 	if cfg.CreditDirectRateOrDefault() != 0.5 {
 		t.Fatalf("rate default want 0.5")
@@ -471,97 +481,38 @@ func TestCreditConfigDefaults(t *testing.T) {
 	if cfg.CreditDirectRateOrDefault() != 1 {
 		t.Fatalf("rate >1 should clamp to 1")
 	}
+	if cfg.CreditSmallMinPowerOrDefault() != 1000 {
+		t.Fatalf("small min default want 1000")
+	}
 }
 
-// 旧口径下「5000×5=25000」这类 Max 被新规则打成 0 后，保底必须按旧口径（不看单笔门槛）恢复。
-// 面板里「最大额度减少 25000 → 0」的那批用户就是这种情况；用新规则公式只能算出 0，救不回来。
-func TestRecalcMax_FloorRestoresSmallOrderHistory(t *testing.T) {
+func TestWipeCreditHistoryOnce_Idempotent(t *testing.T) {
 	db := setupCreditTestDB(t)
 	svc := NewCreditService(db)
-	mustUser(t, db, &model.User{Username: "small", Power: 1000, CreditMax: 0, CreditMaxFloor: 0})
-	mustOrder(t, db, &model.Order{
-		UserId: 1, Username: "small", OrderNo: "small-1",
-		Status: types.OrderZyz, Sales: 5000, Power: 25000, NowPower: 25000,
-	})
-	// 被新规则打成 0 的现场证据
+	mustUser(t, db, &model.User{Username: "u", CreditMax: 100, CreditAvailable: 50, CreditDebt: 10, CreditMaxFloor: 100})
 	if err := db.Create(&model.PowerLog{
-		UserId: 1, Username: "small", Type: types.PowerCredit, Amount: 25000,
-		Balance: 0, Mark: types.PowerSub, Model: CreditLogModelMaxDown,
-		Remark: "最大额度减少 25000.000000 → 0.000000", CreatedAt: time.Now(),
+		UserId: 1, Username: "u", Type: types.PowerCredit, Amount: 50,
+		Balance: 50, Mark: types.PowerAdd, Model: CreditLogModelGrant, CreatedAt: time.Now(),
 	}).Error; err != nil {
 		t.Fatal(err)
 	}
-	if err := svc.RecalcMax(db, 1, creditCfg()); err != nil {
-		t.Fatal(err)
+
+	wiped, _, _, err := svc.WipeCreditHistoryOnce()
+	if err != nil || !wiped {
+		t.Fatalf("first wipe want true, got wiped=%v err=%v", wiped, err)
 	}
 	u := loadUser(t, db, 1)
-	if u.CreditMaxFloor != 25000 || u.CreditMax != 25000 {
-		t.Fatalf("legacy floor want 25000/25000 got floor=%v max=%v", u.CreditMaxFloor, u.CreditMax)
+	if u.CreditMax != 0 || u.CreditAvailable != 0 || u.CreditDebt != 0 || u.CreditMaxFloor != 0 {
+		t.Fatalf("fields must be 0: %+v", u)
 	}
-}
-
-// 订单被清理/改状态后，仍要靠「最大额度减少」流水把历史额度兜回来（截图场景的兜底路径）
-func TestRecalcMax_FloorRestoresFromWipedLogWithoutOrders(t *testing.T) {
-	db := setupCreditTestDB(t)
-	svc := NewCreditService(db)
-	mustUser(t, db, &model.User{Username: "purged", Power: 1000, CreditMax: 0, CreditMaxFloor: 0})
-	if err := db.Create(&model.PowerLog{
-		UserId: 1, Username: "purged", Type: types.PowerCredit, Amount: 50000,
-		Balance: 0, Mark: types.PowerSub, Model: CreditLogModelMaxDown,
-		Remark: "最大额度减少 50000.000000 → 0.000000", CreatedAt: time.Now(),
-	}).Error; err != nil {
-		t.Fatal(err)
-	}
-	if err := svc.RecalcMax(db, 1, creditCfg()); err != nil {
-		t.Fatal(err)
-	}
-	if u := loadUser(t, db, 1); u.CreditMax != 50000 || u.CreditMaxFloor != 50000 {
-		t.Fatalf("want max/floor 50000 got max=%v floor=%v", u.CreditMax, u.CreditMaxFloor)
-	}
-}
-
-// 启动回填：只挑「有授信痕迹但 Floor 还是 0」的用户主动重算一次，
-// 被打成 0 的老额度立刻恢复，不必等用户再下单；全新用户不受影响。
-func TestBackfillCreditMaxFloor_RestoresWipedUsers(t *testing.T) {
-	db := setupCreditTestDB(t)
-	svc := NewCreditService(db)
-
-	// 1 被打成 0 的老用户：投过 1 万，Max 曾 5 万
-	mustUser(t, db, &model.User{Username: "wiped", Power: 1000, CreditMax: 0, CreditMaxFloor: 0})
-	mustOrder(t, db, &model.Order{
-		UserId: 1, Username: "wiped", OrderNo: "w-1",
-		Status: types.OrderZyz, Sales: 10000, Power: 50000, NowPower: 50000,
-	})
-	if err := db.Create(&model.PowerLog{
-		UserId: 1, Username: "wiped", Type: types.PowerCredit, Amount: 50000,
-		Balance: 0, Mark: types.PowerSub, Model: CreditLogModelMaxDown,
-		Remark: "最大额度减少 50000.000000 → 0.000000", CreatedAt: time.Now(),
-	}).Error; err != nil {
-		t.Fatal(err)
+	var creditLogs int64
+	db.Unscoped().Model(&model.PowerLog{}).Where("type = ?", types.PowerCredit).Count(&creditLogs)
+	if creditLogs != 0 {
+		t.Fatalf("credit logs want 0 got %d", creditLogs)
 	}
 
-	// 2 全新用户：只有一笔小额单，没有任何授信痕迹
-	mustUser(t, db, &model.User{Username: "fresh", Power: 0})
-	mustOrder(t, db, &model.Order{
-		UserId: 2, Username: "fresh", OrderNo: "f-1",
-		Status: types.OrderZyz, Sales: 3000, Power: 15000, NowPower: 15000,
-	})
-
-	n, err := svc.BackfillCreditMaxFloor(creditCfg())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if n != 1 {
-		t.Fatalf("backfill want 1 user got %d", n)
-	}
-	if u := loadUser(t, db, 1); u.CreditMax != 50000 || u.CreditMaxFloor != 50000 {
-		t.Fatalf("wiped user want max/floor 50000 got max=%v floor=%v", u.CreditMax, u.CreditMaxFloor)
-	}
-	if u := loadUser(t, db, 2); u.CreditMax != 0 || u.CreditMaxFloor != 0 {
-		t.Fatalf("fresh user must be untouched, floor=%v max=%v", u.CreditMaxFloor, u.CreditMax)
-	}
-	// 幂等：第二次没有候选
-	if n, err = svc.BackfillCreditMaxFloor(creditCfg()); err != nil || n != 0 {
-		t.Fatalf("second run want 0 / nil, got %d / %v", n, err)
+	wiped, _, _, err = svc.WipeCreditHistoryOnce()
+	if err != nil || wiped {
+		t.Fatalf("second wipe must skip, wiped=%v err=%v", wiped, err)
 	}
 }

@@ -114,7 +114,7 @@ func (e *XXLJobExecutor) ResetVipPower(cxt context.Context, param *xxl.RunReq) (
 				Mark:      types.PowerAdd,
 				Balance:   user.Power,
 				Model:     "系统盘点",
-				Remark:    fmt.Sprintf("VIP会员每月算力派发，：%d", config.VipMonthPower),
+				Remark:    fmt.Sprintf("VIP会员每月算力派发，：%.2f", config.VipMonthPower),
 				CreatedAt: time.Now(),
 			})
 		}
@@ -168,14 +168,14 @@ func (e *XXLJobExecutor) ResetUserPower(cxt context.Context, param *xxl.RunReq) 
 				Mark:      types.PowerAdd,
 				Balance:   user.Power,
 				Model:     "系统赠送",
-				Remark:    fmt.Sprintf("系统每日算力派发，今日额度：%d", config.DailyPower),
+				Remark:    fmt.Sprintf("系统每日算力派发，今日额度：%.2f", config.DailyPower),
 				CreatedAt: time.Now(),
 			})
 		}
 		counter++
 		totalPower += power
 	}
-	logger.Infof("今日派发算力结束！累计派发 %d 人，累计派发算力：%d", counter, totalPower)
+	logger.Infof("今日派发算力结束！累计派发 %d 人，累计派发算力：%.2f", counter, totalPower)
 	return "success"
 }
 

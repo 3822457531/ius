@@ -15,13 +15,8 @@ const (
 	AppFeatureDrama AppFeature = "drama"
 )
 
-func defaultAppFeatureEnabled(feature AppFeature) bool {
-	switch feature {
-	case AppFeatureVideo:
-		return false
-	default:
-		return true
-	}
+func defaultAppFeatureEnabled(_ AppFeature) bool {
+	return true
 }
 
 func AppFeatureEnabled(cfg *types.SystemConfig, feature AppFeature) bool {

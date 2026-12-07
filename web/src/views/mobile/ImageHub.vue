@@ -60,14 +60,12 @@
           </span>
           <span class="hub-cell__label">{{ t('imageApps.aiMusic') }}</span>
         </button>
-        <!-- 视频暂下线
         <button type="button" class="hub-cell hub-cell--live" @click="openVideo">
           <span class="hub-cell__icon hub-cell__icon--video">
             <van-icon name="video-o" size="28" color="#fff" />
           </span>
           <span class="hub-cell__label">{{ t('imageApps.aiVideo') }}</span>
         </button>
-        -->
 
         <button type="button" class="hub-cell hub-cell--muted" @click="openPpt">
           <span class="hub-cell__icon hub-cell__icon--ppt">
@@ -337,14 +335,13 @@ function openMusic() {
   router.push({ name: 'mobile-image-music' })
 }
 
-// 视频暂下线
-// function openVideo() {
-//   if (typeof runAppLaunch === 'function') {
-//     void runAppLaunch(t('imageApps.aiVideo'), 'mobile-image-video')
-//     return
-//   }
-//   router.push({ name: 'mobile-image-video' })
-// }
+function openVideo() {
+  if (typeof runAppLaunch === 'function') {
+    void runAppLaunch(t('imageApps.aiVideo'), 'mobile-image-video')
+    return
+  }
+  router.push({ name: 'mobile-image-video' })
+}
 
 function openLogo() {
   if (typeof runAppLaunch === 'function') {

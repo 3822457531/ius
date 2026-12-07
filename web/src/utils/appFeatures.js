@@ -13,7 +13,7 @@ const FLAG_MAP = {
 const DEFAULTS = {
   image: true,
   music: true,
-  video: false,
+  video: true,
   ppt: true,
   logo: true,
   drama: true,

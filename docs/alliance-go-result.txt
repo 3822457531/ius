@@ -1,0 +1,27 @@
+=== RUN   TestAllianceListingLimits
+--- PASS: TestAllianceListingLimits (0.00s)
+=== RUN   TestAllianceEscrowHTTP
+    alliance_http_test.go:42: set ALLIANCE_API to a running isolated test API with its test database
+--- SKIP: TestAllianceEscrowHTTP (0.00s)
+=== RUN   TestAllianceInMemoryEscrow
+=== RUN   TestAllianceInMemoryEscrow/exchange
+=== RUN   TestAllianceInMemoryEscrow/profit
+--- PASS: TestAllianceInMemoryEscrow (0.03s)
+    --- PASS: TestAllianceInMemoryEscrow/exchange (0.02s)
+    --- PASS: TestAllianceInMemoryEscrow/profit (0.01s)
+=== RUN   TestAllianceInMemoryInvalidPayments
+=== RUN   TestAllianceInMemoryInvalidPayments/self
+=== RUN   TestAllianceInMemoryInvalidPayments/zone_mismatch
+=== RUN   TestAllianceInMemoryInvalidPayments/missing_listing
+--- PASS: TestAllianceInMemoryInvalidPayments (0.01s)
+    --- PASS: TestAllianceInMemoryInvalidPayments/self (0.00s)
+    --- PASS: TestAllianceInMemoryInvalidPayments/zone_mismatch (0.00s)
+    --- PASS: TestAllianceInMemoryInvalidPayments/missing_listing (0.00s)
+=== RUN   TestAllianceInMemorySettlementRollback
+--- PASS: TestAllianceInMemorySettlementRollback (0.01s)
+=== RUN   TestAllianceInMemoryListingPermissions
+--- PASS: TestAllianceInMemoryListingPermissions (0.02s)
+=== RUN   TestAllianceInMemoryChat
+--- PASS: TestAllianceInMemoryChat (0.05s)
+PASS
+ok  	chatplus/handler	0.221s

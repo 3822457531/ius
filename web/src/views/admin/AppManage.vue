@@ -55,7 +55,7 @@ function applyDefaults(data) {
     data.enabled_app_music = true
   }
   if (data.enabled_app_video === undefined || data.enabled_app_video === null) {
-    data.enabled_app_video = false
+    data.enabled_app_video = true
   }
   if (data.enabled_app_ppt === undefined || data.enabled_app_ppt === null) {
     data.enabled_app_ppt = true

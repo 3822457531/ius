@@ -56,6 +56,7 @@ export function formatPowerLogModel(t, val) {
     '授信额度调整': 'powerLog.modelCreditRecalc',
     '最大额度增加': 'powerLog.modelCreditMaxUp',
     '最大额度减少': 'powerLog.modelCreditMaxDown',
+    '管理员授信调整': 'powerLog.modelCreditAdmin',
     'power回购': 'powerLog.modelPowerBuyback',
     'power撮合池': 'powerLog.modelPowerMatchingPool',
     'ai-logo': 'powerLog.modelAiLogo',

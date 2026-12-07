@@ -1,0 +1,13 @@
+{
+  "url": "http://127.0.0.1:57988/mobile/alliance",
+  "text": "ALLIANCE MARKETPLACE\n联盟\n连接好商品，让交易更简单\n\n公域兑换、商家让利与私域经营，一站管理。\n\n平台托管\n双方直聊\n收单结算\n兑换区\n让利区\n私域区\n精选商家\n我的订单1\n 消息\n兑换区\n\n精选平台商品，算力安全兑换\n\n上架\n 本区已上架 0 / 3\n每笔交易由平台托管\n联盟商家\n精选生活商城\n 13800138000\n支付算力\n8,000算力\n兑换数量\n700份\n买家另付 1% 服务费，约 80 算力\n申诉\n私聊\n立即兑换\n\n 请在确认收到商品后，再进行收单操作\n\n对话\n应用\n联盟\n市场\n我的",
+  "errors": [],
+  "calls": [
+    "user/session",
+    "alliance/me",
+    "alliance/listings",
+    "alliance/private-deals",
+    "powerLog/list",
+    "alliance/private-deals?action=conversations"
+  ]
+}

@@ -232,12 +232,12 @@ func (h *InviteHandler) List(c *gin.Context) {
 					var subSalesSum float64
 					var subPowerSum float64
 					if len(subUserIds) > 0 {
-						h.DB.Table("chatgpt_orders").Where("user_id IN ?", subUserIds).Select("IFNULL(SUM(sales),0)").Scan(&subSalesSum)
+						h.DB.Table("chatgpt_orders").Where("user_id IN ? AND (pay_way IS NULL OR pay_way = '' OR pay_way <> ?)", subUserIds, "alliance_topup").Select("IFNULL(SUM(sales),0)").Scan(&subSalesSum)
 						h.DB.Table("chatgpt_mint_orders").Where("user_id IN ?", subUserIds).Select("IFNULL(SUM(power),0)").Scan(&subPowerSum)
 					}
 					// 直推用户自己的套餐一和套餐二
 					var selfSales float64
-					h.DB.Table("chatgpt_orders").Where("user_id = ?", item.UserId).Select("IFNULL(SUM(sales),0)").Scan(&selfSales)
+					h.DB.Table("chatgpt_orders").Where("user_id = ? AND (pay_way IS NULL OR pay_way = '' OR pay_way <> ?)", item.UserId, "alliance_topup").Select("IFNULL(SUM(sales),0)").Scan(&selfSales)
 					var selfPower float64
 					h.DB.Table("chatgpt_mint_orders").Where("user_id = ?", item.UserId).Select("IFNULL(SUM(power),0)").Scan(&selfPower)
 
@@ -319,12 +319,12 @@ func (h *InviteHandler) List(c *gin.Context) {
 					var subSalesSum float64
 					var subPowerSum float64
 					if len(subUserIds) > 0 {
-						h.DB.Table("chatgpt_orders").Where("user_id IN ?", subUserIds).Select("IFNULL(SUM(sales),0)").Scan(&subSalesSum)
+						h.DB.Table("chatgpt_orders").Where("user_id IN ? AND (pay_way IS NULL OR pay_way = '' OR pay_way <> ?)", subUserIds, "alliance_topup").Select("IFNULL(SUM(sales),0)").Scan(&subSalesSum)
 						h.DB.Table("chatgpt_mint_orders").Where("user_id IN ?", subUserIds).Select("IFNULL(SUM(power),0)").Scan(&subPowerSum)
 					}
 					// 直推用户自己的套餐一和套餐二
 					var selfSales float64
-					h.DB.Table("chatgpt_orders").Where("user_id = ?", item.UserId).Select("IFNULL(SUM(sales),0)").Scan(&selfSales)
+					h.DB.Table("chatgpt_orders").Where("user_id = ? AND (pay_way IS NULL OR pay_way = '' OR pay_way <> ?)", item.UserId, "alliance_topup").Select("IFNULL(SUM(sales),0)").Scan(&selfSales)
 					var selfPower float64
 					h.DB.Table("chatgpt_mint_orders").Where("user_id = ?", item.UserId).Select("IFNULL(SUM(power),0)").Scan(&selfPower)
 

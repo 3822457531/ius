@@ -131,34 +131,38 @@ const onChange = () => {}
   :deep(.van-tabbar),
   :deep(.mobile-home__tabbar)
     position fixed !important
-    left 0
-    right 0
-    bottom 0
+    left 12px !important
+    right 12px !important
+    bottom calc(10px + env(safe-area-inset-bottom, 0px)) !important
+    width auto !important
+    height 56px
     z-index 5000 !important
     pointer-events auto !important
-    background rgba(255,255,255,0.96)
-    backdrop-filter blur(10px)
-    box-shadow 0 -4px 16px rgba(0,0,0,0.08)
+    border-radius 28px
+    border 1px solid rgba(255, 255, 255, 0.95)
+    background rgba(255, 255, 255, 0.88)
+    backdrop-filter blur(20px)
+    -webkit-backdrop-filter blur(20px)
+    box-shadow 0 10px 28px rgba(40, 90, 180, 0.14)
+    overflow hidden
 
   :deep(.van-tabbar-item)
-    color #7f8c8d
+    color #8a97a8
     font-weight 600
     &.van-tabbar-item--active
-      color #4facfe
+      color #2e5bff
 
   :deep(.mobile-home__tab-ai)
-    // 不覆盖高度与下边距，与其余 tab 完全同一套图标盒度量，保证文字基线对齐
     .van-tabbar-item__icon
       display flex
       align-items center
       justify-content center
     .van-tabbar-item__text
       font-weight 600
-      color #7f8c8d
+      color #8a97a8
     &.van-tabbar-item--active .van-tabbar-item__text
-      color #4facfe
+      color #2e5bff
 
-  // 联盟图标：与其它 tab 同尺寸、同基线，仅用淡色圆形做轻微区分
   .mobile-home__ai-fab
     width 22px
     height 22px
@@ -166,12 +170,13 @@ const onChange = () => {}
     display flex
     align-items center
     justify-content center
-    background rgba(79, 172, 254, 0.12)
-    color #7f8c8d
+    background rgba(46, 91, 255, 0.1)
+    color #8a97a8
     transition background 0.18s ease, color 0.18s ease
     &.is-active
-      background #4facfe
+      background #2e5bff
       color #fff
+      box-shadow 0 4px 10px rgba(46, 91, 255, 0.35)
 
 // 黑色主题
 .van-theme-dark body

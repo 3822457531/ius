@@ -42,6 +42,16 @@
         </el-table-column>
         <el-table-column prop="code" label="邀请码"/>
         <el-table-column prop="power" label="剩余算力"/>
+        <el-table-column prop="credit_max" label="授信Max" width="100">
+          <template #default="scope">
+            <span>{{ Number(scope.row.credit_max || 0).toFixed(0) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="credit_available" label="授信可用" width="100">
+          <template #default="scope">
+            <span>{{ Number(scope.row.credit_available || 0).toFixed(0) }}</span>
+          </template>
+        </el-table-column>
         <el-table-column label="算力机" width="90">
           <template #default="scope">
             <el-tag v-if="scope.row.allow_mint" type="success" size="small">可抢购</el-tag>
@@ -114,6 +124,34 @@
         </el-form-item>
         <el-form-item label="剩余算力：" prop="power">
           <el-input v-model.number="user.power" autocomplete="off" placeholder="0"/>
+        </el-form-item>
+
+        <el-form-item label="授信Max">
+          <el-input-number
+              v-model="user.credit_max"
+              :min="0"
+              :precision="2"
+              :step="1000"
+              controls-position="right"
+              style="width: 260px"
+          />
+          <div style="font-size: 12px; color: #909399; margin-top: 5px;">
+            管理员强制设置；会同步写入保底，避免下次重算被待释放规则压低
+          </div>
+        </el-form-item>
+
+        <el-form-item label="授信可用">
+          <el-input-number
+              v-model="user.credit_available"
+              :min="0"
+              :precision="2"
+              :step="1000"
+              controls-position="right"
+              style="width: 260px"
+          />
+          <div style="font-size: 12px; color: #909399; margin-top: 5px;">
+            可用额度与 Max 解耦，可大于 Max；报单只校验可用
+          </div>
         </el-form-item>
 
         <el-form-item label="钻石等级">

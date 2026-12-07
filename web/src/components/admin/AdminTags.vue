@@ -7,7 +7,7 @@
           :class="{ active: isActive(item.path) }"
           :key="index"
       >
-        <router-link :to="item.path" class="tags-li-title">{{ item.title }}</router-link>
+        <router-link :to="item.path" class="tags-li-title">{{ label(item) }}</router-link>
         <el-icon @click="closeTags(index)">
           <Close/>
         </el-icon>
@@ -16,15 +16,15 @@
     <div class="tags-close-box">
       <el-dropdown @command="handleTags">
         <el-button size="small" type="info">
-          标签选项
+          {{ t('adminShell.tagsOptions') }}
           <el-icon class="el-icon--right">
             <arrow-down/>
           </el-icon>
         </el-button>
         <template #dropdown>
           <el-dropdown-menu size="small">
-            <el-dropdown-item command="other">关闭其他</el-dropdown-item>
-            <el-dropdown-item command="all">关闭所有</el-dropdown-item>
+            <el-dropdown-item command="other">{{ t('adminShell.tagsCloseOthers') }}</el-dropdown-item>
+            <el-dropdown-item command="all">{{ t('adminShell.tagsCloseAll') }}</el-dropdown-item>
           </el-dropdown-menu>
         </template>
       </el-dropdown>
@@ -35,15 +35,18 @@
 <script setup>
 import {useTagsStore} from '@/store/tags';
 import {onBeforeRouteUpdate, useRoute, useRouter} from 'vue-router';
+import {useI18n} from 'vue-i18n';
 import {ArrowDown, Close} from "@element-plus/icons-vue";
 import {checkAdminSession} from "@/action/session";
 import {ElMessageBox} from "element-plus";
+import {routeTitle} from "@/utils/routeTitle";
 
+const { t } = useI18n()
 const router = useRouter();
 checkAdminSession().catch(() => {
   ElMessageBox({
-    title: '提示',
-    message: "当前会话已经失效，请重新登录",
+    title: t('adminShell.sessionExpiredTitle'),
+    message: t('adminShell.sessionExpiredMessage'),
     confirmButtonText: 'OK',
     callback: () => router.replace('/admin/login')
   });
@@ -54,6 +57,8 @@ const isActive = (path) => {
 
 const tags = useTagsStore();
 const route = useRoute();
+// 标签文字不存字符串，只存 titleKey；渲染时求值，切语言后已打开的标签也会跟着变。
+const label = (item) => routeTitle(t, item)
 // 关闭单个标签
 const closeTags = (index) => {
   const delItem = tags.list[index];
@@ -75,6 +80,7 @@ const setTags = (route) => {
     if (tags.list.length >= 8) tags.delTagsItem(0);
     tags.setTagsItem({
       name: route.name,
+      titleKey: route.meta.titleKey,
       title: route.meta.title,
       path: route.fullPath
     });

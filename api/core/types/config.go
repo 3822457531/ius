@@ -205,6 +205,30 @@ func DefaultTeamRewardWeeklyCap() TeamRewardWeeklyCapConfig {
 	}
 }
 
+// AllianceTier 联盟上架档位。
+// 档位只描述「投入达到多少 → 各分区能挂几个」，不含任何资金动作；
+// 判定档位用的投入是「单笔最大在投算力」（MAX(sales)），不是累计。
+type AllianceTier struct {
+	Key       string  `json:"key"`       // normal / vip / star1 / star2 / star3
+	Label     string  `json:"label"`     // 展示名，如「2星创客」
+	MinInvest float64 `json:"minInvest"` // 门槛（含），边界值归入较高档
+	Private   int64   `json:"private"`   // 私域可上架数
+	Exchange  int64   `json:"exchange"`  // 公域兑换区可上架数
+	Profit    int64   `json:"profit"`    // 让利区可上架数
+}
+
+// DefaultAllianceTiers 是存量默认值：配置里没有 alliance_tiers 时按这套走，
+// 保证老库不迁移、不改配置也保持既有行为。
+func DefaultAllianceTiers() []AllianceTier {
+	return []AllianceTier{
+		{Key: "normal", Label: "普通会员", MinInvest: 1000, Private: 1, Exchange: 0, Profit: 0},
+		{Key: "vip", Label: "VIP会员", MinInvest: 4999, Private: 3, Exchange: 0, Profit: 0},
+		{Key: "star1", Label: "1星创客", MinInvest: 10000, Private: 10, Exchange: 0, Profit: 0},
+		{Key: "star2", Label: "2星创客", MinInvest: 50000, Private: 20, Exchange: 1, Profit: 1},
+		{Key: "star3", Label: "3星创客", MinInvest: 100000, Private: 30, Exchange: 2, Profit: 2},
+	}
+}
+
 type SystemConfig struct {
 	Title         string  `json:"title,omitempty"`
 	AdminTitle    string  `json:"admin_title,omitempty"`
@@ -228,6 +252,10 @@ type SystemConfig struct {
 	MemberNormalMinPower float64 `json:"member_normal_min_power,omitempty"` // 默认 1000
 	MemberNormalMaxPower float64 `json:"member_normal_max_power,omitempty"` // 默认 9999
 	MemberVipMinPower    float64 `json:"member_vip_min_power,omitempty"`    // 默认 10000
+
+	// AllianceTiers 联盟上架档位（后台可改）。为空时回落到 DefaultAllianceTiers()，
+	// 所以老配置无需迁移；联盟配额与「我的」页等级徽章共用这一份数据。
+	AllianceTiers []AllianceTier `json:"alliance_tiers,omitempty"`
 
 	// TeamRewardNormalCutoff 普通会员小区奖励截止：存在 sales>=legacy_vip_min_power 且 created_at 严格早于该时刻的订单才可收团队奖；之后仅 VIP/历史 VIP
 	TeamRewardNormalCutoff string `json:"team_reward_normal_cutoff,omitempty"`
@@ -309,17 +337,23 @@ type SystemConfig struct {
 	ZjPro float64 `json:"zj_pro,omitempty"` // 直接比例
 	JjPro float64 `json:"jj_pro,omitempty"` // 间接比例
 
-	// CreditLeverage 授信最大额度杠杆倍数（默认 5：自投 1 万 → 最大额度 5 万）
+	// CreditLeverage 授信最大额度杠杆倍数（默认 2：自投 1 万 → 最大额度 2 万）
 	CreditLeverage float64 `json:"credit_leverage,omitempty"`
 	// CreditDirectRate 直推下级投入转化为上级可用授信的比例（默认 0.5 = 50%）
 	CreditDirectRate float64 `json:"credit_direct_rate,omitempty"`
+	// CreditTeamRate 小区/弱区业绩转化为上级可用授信的比例（默认 0.1 = 10%）。
+	// 与 team_reward_pro（算力团队奖）完全独立，互不影响。
+	// 不用 omitempty：值为 0 时也要落库（表示关闭授信小区可用），否则重启会被当成「未配置」。
+	CreditTeamRate float64 `json:"credit_team_rate"`
+	// CreditSmallMinPower 小额档下限（默认 1000）：待释放合计低于此值无 Max；达到此值但不足 VIP 门槛时 Max=合计×杠杆且不接 Available
+	CreditSmallMinPower float64 `json:"credit_small_min_power,omitempty"`
 
 	// CreditLegacyCutoff 授信额度「老会员」分界时刻。留空表示不启用老会员规则（全部按当前机制）。
-	// 分界前的投入一律折算成固定上限 credit_legacy_max，不再参与杠杆倍数计算。
+	// 分界前仍有待释放合计 ≥ credit_legacy_min_power 才算老会员；T 前单出局后失去资格。
 	CreditLegacyCutoff string `json:"credit_legacy_cutoff,omitempty"`
-	// CreditLegacyMinPower 老会员门槛：分界前存在单笔 sales ≥ 该值的订单才被认定为老会员（默认 10000）
+	// CreditLegacyMinPower VIP/老会员门槛（默认 10000）：待释放合计达此值可接 Available；T 前待释放达此值计为老会员
 	CreditLegacyMinPower float64 `json:"credit_legacy_min_power,omitempty"`
-	// CreditLegacyMax 老会员固定上限基数（默认 50000）。老会员 max = 该值 + 分界后新增投入 × 杠杆
+	// CreditLegacyMax 老会员固定上限基数（默认 20000）。老会员 max = 该值 + 分界后新增待释放达标投入 × 杠杆
 	CreditLegacyMax float64 `json:"credit_legacy_max,omitempty"`
 
 	ZjStaticPro float64 `json:"zj_static_pro,omitempty"` // 推荐奖静态释放比例（直推下级每晚静态释放 × 该比例），默认 0.2
@@ -618,10 +652,53 @@ func (c SystemConfig) InvestOutputPower(sales float64) float64 {
 	return sales * c.InvestOutputMultiplier(sales)
 }
 
-// CreditLeverageOrDefault 授信杠杆，未配置或非法时默认 5
+// AllianceTiersOrDefault 返回生效档位：配置为空时用默认值，老库无需迁移。
+func (c SystemConfig) AllianceTiersOrDefault() []AllianceTier {
+	if len(c.AllianceTiers) == 0 {
+		return DefaultAllianceTiers()
+	}
+	return c.AllianceTiers
+}
+
+// AllianceTierFor 按「单笔最大在投算力」落档。
+// 门槛是「含」且从高到低匹配，所以边界值（4999 / 10000 / 50000）自然归入较高档位。
+// 未达任一档门槛时 ok=false，调用方据此返回 0 名额。
+func (c SystemConfig) AllianceTierFor(invest float64) (AllianceTier, bool) {
+	var best AllianceTier
+	found := false
+	for _, t := range c.AllianceTiersOrDefault() {
+		if invest < t.MinInvest {
+			continue
+		}
+		if !found || t.MinInvest > best.MinInvest {
+			best = t
+			found = true
+		}
+	}
+	return best, found
+}
+
+// AllianceQuota 返回档位在某个分区的上架名额；负值按 0 处理（后台可配置，需防误填）。
+func (t AllianceTier) AllianceQuota(zone string) int64 {
+	var n int64
+	switch zone {
+	case "exchange":
+		n = t.Exchange
+	case "profit":
+		n = t.Profit
+	case "private":
+		n = t.Private
+	}
+	if n < 0 {
+		return 0
+	}
+	return n
+}
+
+// CreditLeverageOrDefault 授信杠杆，未配置或非法时默认 2
 func (c SystemConfig) CreditLeverageOrDefault() float64 {
 	if c.CreditLeverage <= 0 {
-		return 5
+		return 2
 	}
 	return c.CreditLeverage
 }
@@ -637,7 +714,27 @@ func (c SystemConfig) CreditDirectRateOrDefault() float64 {
 	return c.CreditDirectRate
 }
 
-// CreditLegacyMinPowerOrDefault 老会员门槛单笔投入，未配置时默认 10000
+// CreditTeamRateOrDefault 小区业绩→可用授信比例。
+// 允许 0（关闭）；负数回退 0.1；缺省字段由 app_server 在启动时写入 0.1。
+func (c SystemConfig) CreditTeamRateOrDefault() float64 {
+	if c.CreditTeamRate < 0 {
+		return 0.1
+	}
+	if c.CreditTeamRate > 1 {
+		return 1
+	}
+	return c.CreditTeamRate
+}
+
+// CreditSmallMinPowerOrDefault 小额档下限，未配置时默认 1000
+func (c SystemConfig) CreditSmallMinPowerOrDefault() float64 {
+	if c.CreditSmallMinPower <= 0 {
+		return 1000
+	}
+	return c.CreditSmallMinPower
+}
+
+// CreditLegacyMinPowerOrDefault 老会员/VIP 门槛，未配置时默认 10000
 func (c SystemConfig) CreditLegacyMinPowerOrDefault() float64 {
 	if c.CreditLegacyMinPower <= 0 {
 		return 10000
@@ -645,10 +742,10 @@ func (c SystemConfig) CreditLegacyMinPowerOrDefault() float64 {
 	return c.CreditLegacyMinPower
 }
 
-// CreditLegacyMaxOrDefault 老会员固定上限基数，未配置时默认 50000
+// CreditLegacyMaxOrDefault 老会员固定上限基数，未配置时默认 20000
 func (c SystemConfig) CreditLegacyMaxOrDefault() float64 {
 	if c.CreditLegacyMax <= 0 {
-		return 50000
+		return 20000
 	}
 	return c.CreditLegacyMax
 }

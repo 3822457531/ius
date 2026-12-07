@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "vue-cli-service serve",
     "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint"
+    "lint": "vue-cli-service lint",
+    "test:alliance": "node --test tests/alliance/ui.test.cjs",
+    "test:alliance:browser": "python tests/alliance/browser.py"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.1.0",

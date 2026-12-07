@@ -18,10 +18,14 @@ import (
 
 type UserHandler struct {
 	handler.BaseHandler
+	creditService *service.CreditService
 }
 
-func NewUserHandler(app *core.AppServer, db *gorm.DB) *UserHandler {
-	return &UserHandler{BaseHandler: handler.BaseHandler{App: app, DB: db}}
+func NewUserHandler(app *core.AppServer, db *gorm.DB, creditService *service.CreditService) *UserHandler {
+	return &UserHandler{
+		BaseHandler:   handler.BaseHandler{App: app, DB: db},
+		creditService: creditService,
+	}
 }
 
 // List 用户列表
@@ -89,6 +93,8 @@ func (h *UserHandler) Save(c *gin.Context) {
 		IsCs        bool     `json:"is_cs"`
 		Lev         int64    `json:"lev"`
 		Floor       int64    `json:"floor"`
+		CreditMax       *float64 `json:"credit_max"`
+		CreditAvailable *float64 `json:"credit_available"`
 	}
 	if err := c.ShouldBindJSON(&data); err != nil {
 		resp.ERROR(c, types.InvalidArgs)
@@ -149,6 +155,22 @@ func (h *UserHandler) Save(c *gin.Context) {
 				Remark:    fmt.Sprintf("后台管理员强制修改用户算力，修改前：%.2f,修改后:%.2f, 管理员ID：%d", oldPower, user.Power, h.GetLoginUserId(c)),
 				CreatedAt: time.Now(),
 			})
+		}
+		// 授信 Max / Available 调整（指针：未传则不改）
+		if h.creditService != nil && (data.CreditMax != nil || data.CreditAvailable != nil) {
+			var maxPtr, availPtr *float64
+			if data.CreditMax != nil && *data.CreditMax != user.CreditMax {
+				maxPtr = data.CreditMax
+			}
+			if data.CreditAvailable != nil && *data.CreditAvailable != user.CreditAvailable {
+				availPtr = data.CreditAvailable
+			}
+			if maxPtr != nil || availPtr != nil {
+				if err := h.creditService.AdminAdjustCredit(h.DB, user.Id, h.GetLoginUserId(c), maxPtr, availPtr); err != nil {
+					resp.ERROR(c, "更新授信额度失败："+err.Error())
+					return
+				}
+			}
 		}
 	} else {
 		salt := utils.RandString(8)
